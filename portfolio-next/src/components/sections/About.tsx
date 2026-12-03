@@ -31,6 +31,9 @@ export default function About() {
         y: 0,
         scale: 1
       });
+      if (stat1Ref.current) stat1Ref.current.textContent = "25";
+      if (stat2Ref.current) stat2Ref.current.textContent = "25";
+      if (stat3Ref.current) stat3Ref.current.textContent = "500";
     } else {
       const ctx = gsap.context(() => {
         // Create main timeline
@@ -73,7 +76,7 @@ export default function About() {
             scale: 1,
             duration: 0.7,
             stagger: 0.15,
-            ease: "cubic-bezier(0.16, 1, 0.3, 1)"
+            ease: "power3.out"
           },
           "-=0.4"
         );
@@ -286,9 +289,9 @@ export default function About() {
                     src="/sumeet-profile-3d.png"
                     alt="Sumeet Kanhiya - 3D Profile"
                     fill
+                    unoptimized
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
                     className="object-cover group-hover:scale-[1.08] transition-transform duration-700 ease-out"
-                    priority
                   />
 
                   {/* Enhanced overlay gradient */}

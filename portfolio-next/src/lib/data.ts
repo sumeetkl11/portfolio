@@ -1,11 +1,25 @@
-import { Project, Experience, Education, Profile } from "../types";
-export type { Project, Experience, Education, Profile };
+import {
+  Project,
+  Experience,
+  Education,
+  Profile,
+  SkillCategory,
+  CoreCompetency,
+} from "../types";
+export type {
+  Project,
+  Experience,
+  Education,
+  Profile,
+  SkillCategory,
+  CoreCompetency,
+};
 
 export const profile: Profile = {
   name: "Sumeet Kanhiya",
   tagline: "Systems Architect & Full-Stack Developer",
   location: "Karachi, Pakistan",
-  bio: "I build distributed systems and high-throughput web applications using the PERN stack, Next.js, and AI integrations (Gemini API, Groq). No boilerplate — just resilient infrastructure and precise interfaces.",
+  bio: "Full Stack Software Engineer specializing in the PERN/MERN stacks, Next.js, and distributed systems. Experienced in designing scalable RESTful APIs (<25ms ingress), low-latency real-time architectures (Socket.io, WebRTC, Redis, BullMQ), and Google Gemini AI workflows within Agile/Scrum methodologies.",
   email: "sumeetkanhiya11@gmail.com",
   github: "https://github.com/sumeetkl11",
   linkedin: "https://www.linkedin.com/in/sumeet-kanhiya/",
@@ -31,7 +45,7 @@ export const projects: Project[] = [
     category: "GEMINI API · MULTIMODAL",
     tagline: "Multimodal recipe synthesis engine generating real-time culinary paths.",
     description: "AI-driven meal-planning platform leveraging Google Gemini API structured prompt matrices to synthesize tailored dietary regimens in sub-2 seconds. Features 25+ Express REST endpoints with PostgreSQL query caching, slashing retrieval latency by 25%.",
-    techStack: ["Gemini 1.5 Pro", "Next.js", "Express.js", "PostgreSQL", "Tailwind CSS"],
+    techStack: ["Gemini API", "Next.js", "Express.js", "PostgreSQL", "MongoDB", "Tailwind CSS"],
     metrics: [
       { label: "Generation Latency", value: "<2s" },
       { label: "Retrieval Speedup", value: "+25%" }
@@ -76,7 +90,12 @@ export const experiences: Experience[] = [
     company: "ChefCraft (Production Project)",
     period: "Mar 2025 — Jun 2025",
     description: "Engineered 25+ RESTful API endpoints using Node.js & Express.js. Integrated Google Gemini API with structured prompt design and multi-tier model fallbacks, achieving deterministic JSON output schemas with sub-2s generation latency.",
-    tags: ["Node.js", "Express", "Gemini API", "PostgreSQL"],
+    tags: ["Node.js", "Express", "Gemini API", "PostgreSQL", "MongoDB"],
+    highlights: [
+      "Engineered 25+ RESTful API endpoints using Node.js & Express.js, cutting manual meal-plan configuration time by 80% and reducing data retrieval latency by 25% via optimized indexing.",
+      "Integrated Google Gemini API with structured prompt design and multi-tier model fallbacks (gemini-2.5-flash / gemini-2.0-flash), achieving deterministic JSON output schemas with sub-2s latency.",
+      "Optimized PostgreSQL & MongoDB database queries and generation algorithms, decreasing API response times by over 200ms while managing Git-based continuous deployments.",
+    ],
   },
   {
     id: "freelance",
@@ -84,7 +103,11 @@ export const experiences: Experience[] = [
     company: "Independent Clients",
     period: "Dec 2024 — Present",
     description: "Delivered 2+ end-to-end full-stack web applications for clients across SaaS, e-commerce, and content platforms using Agile/Scrum sprint cycles. Architected performance-optimized, responsive frontends with React and Tailwind CSS.",
-    tags: ["React", "Tailwind CSS", "Full-Stack", "Agile"],
+    tags: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Full-Stack", "Agile"],
+    highlights: [
+      "Delivered 2+ end-to-end full-stack web applications for clients across SaaS, e-commerce, and content platforms using Agile/Scrum sprint cycles.",
+      "Architected performance-optimized, responsive frontends with React, Next.js, TypeScript, and Tailwind CSS, improving page load speeds by 30% and boosting Core Web Vitals.",
+    ],
   }
 ];
 
@@ -94,12 +117,105 @@ export const education: Education[] = [
     degree: "B.S. in Computer Science",
     institution: "Dawood University of Engineering & Technology (DUET), Karachi",
     period: "Nov 2024 — Dec 2028 (Expected)",
-    description: "Rigorous foundation in relational database management systems (RDBMS), multithreading, concurrency control, and deterministic algorithm optimization. Core Coursework: Database Management Systems, Software Engineering, Computer Networks, Data Structures & Algorithms.",
+    description: "Rigorous foundation in relational database management systems (RDBMS), multithreading, concurrency control, and deterministic algorithm optimization.",
+    coursework: [
+      "Database Management Systems",
+      "Software Engineering",
+      "Computer Networks",
+      "Data Structures & Algorithms",
+      "Object-Oriented Programming",
+      "Agile Methodologies",
+    ],
   }
 ];
 
+export const skillCategories: SkillCategory[] = [
+  {
+    category: "Languages",
+    items: ["JavaScript (ES6+)", "TypeScript", "SQL", "HTML5", "CSS3"],
+  },
+  {
+    category: "Backend & Real-Time",
+    items: [
+      "Node.js",
+      "Express.js",
+      "RESTful APIs",
+      "Socket.io",
+      "WebSockets",
+      "WebRTC",
+      "BullMQ",
+      "SSE",
+      "JWT",
+      "OAuth 2.0",
+      "Zod",
+      "Nodemailer",
+    ],
+  },
+  {
+    category: "Frontend & State",
+    items: [
+      "React 19",
+      "Next.js 16",
+      "Redux Toolkit",
+      "Context API",
+      "Vite",
+      "Tailwind CSS v4",
+      "Three.js",
+      "GSAP",
+      "Framer Motion",
+    ],
+  },
+  {
+    category: "Databases & Caching",
+    items: [
+      "PostgreSQL (Neon)",
+      "MongoDB Atlas",
+      "MySQL",
+      "Redis (Pub/Sub & Adapters)",
+      "Prisma ORM",
+    ],
+  },
+  {
+    category: "Tools, DevOps & AI",
+    items: [
+      "Docker",
+      "Git & GitHub",
+      "CI/CD",
+      "Vercel",
+      "Render",
+      "Postman",
+      "Gemini API",
+      "Groq",
+      "Agile/Scrum",
+    ],
+  },
+];
+
+export const coreCompetencies: CoreCompetency[] = [
+  {
+    title: "Real-Time & Distributed Systems",
+    description:
+      "Event-driven architecture with Socket.io, WebRTC peer-to-peer media, BullMQ 20-worker queues, and Redis multi-node pub/sub scaling.",
+  },
+  {
+    title: "Database Design & Optimization",
+    description:
+      "Normalized PostgreSQL / MySQL relational schemas with indexing, atomic Redis SETNX idempotency, and MongoDB aggregation pipelines.",
+  },
+  {
+    title: "AI Integration & Prompt Engineering",
+    description:
+      "Structured prompt design for Google Gemini API & Groq with deterministic JSON output schemas and multi-tier fallback queues.",
+  },
+  {
+    title: "Full-Stack Security & DevOps",
+    description:
+      "HMAC-SHA256 webhook verification, OAuth 2.0 / JWT session validation, Docker containerization, and Agile sprint workflows.",
+  },
+];
+
 export const techMarqueeItems = [
-  "PERN Stack", "Next.js 15", "React 19", "TypeScript", "Node.js", 
+  "PERN Stack", "Next.js 16", "React 19", "TypeScript", "Node.js", 
   "PostgreSQL", "Express.js", "REST APIs", "Full-Stack", "Gemini API", 
   "Groq", "Git & GitHub", "Docker", "WebSockets", "Redis", 
   "Tailwind CSS", "Framer Motion", "DUET · Karachi"

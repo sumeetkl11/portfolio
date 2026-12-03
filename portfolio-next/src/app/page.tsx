@@ -1,3 +1,4 @@
+import LoadingScreen from "@/components/ui/LoadingScreen";
 import HeroScrollytelling from "@/components/sections/HeroScrollytelling";
 import ProfileHero from "@/components/sections/ProfileHero";
 import About from "@/components/sections/About";
@@ -11,6 +12,7 @@ import Contact from "@/components/sections/Contact";
 export default function Home() {
   return (
     <main className="w-full flex flex-col min-h-screen relative z-0">
+      <LoadingScreen />
       <HeroScrollytelling />
       <ProfileHero />
       <About />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { profile } from "@/lib/data";
 import clsx from "clsx";
 import { useLenis } from "@/components/layout/SmoothScroll";
@@ -14,6 +15,8 @@ export default function Navbar() {
   const lenis = useLenis();
   const { openResumeModal } = useResumeModal();
   const navRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const router = useRouter();
 
   const navLinks = [
     { name: "Home", href: "#profile" },
@@ -25,31 +28,64 @@ export default function Navbar() {
 
   // Handle scroll effects & active section tracking
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScroll = window.scrollY;
-      setScrolled(currentScroll > 50);
+    const sectionIds = ["profile", "projects", "skills", "experience", "contact"];
+    let rafId = 0;
 
-      // Active section detection
-      const sections = navLinks.map((link) => link.href.replace("#", ""));
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= window.innerHeight * 0.3 && rect.bottom > window.innerHeight * 0.3) {
-            setActiveSection(section);
-            break;
-          }
+    const updateActiveState = () => {
+      rafId = 0;
+      setScrolled(window.scrollY > 50);
+
+      if (pathname !== "/") {
+        setActiveSection("");
+        return;
+      }
+
+      const docEl = document.documentElement;
+      const nearBottom =
+        window.innerHeight + window.scrollY >= docEl.scrollHeight - 80;
+      if (nearBottom) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const triggerY = window.innerHeight * 0.42;
+      let current = "";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          current = id;
         }
+      }
+      setActiveSection(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActiveState);
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    updateActiveState();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
     setMobileMenuOpen(false);
+
+    if (pathname !== "/") {
+      router.push(`/${href}`);
+      return;
+    }
+
     const targetId = href.replace("#", "");
     const target = document.getElementById(targetId);
     if (!target) return;
@@ -67,7 +103,7 @@ export default function Navbar() {
   return (
     <header
       className={clsx(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-500 print:hidden",
         scrolled ? "py-3" : "py-5"
       )}
     >
@@ -148,7 +184,7 @@ export default function Navbar() {
               onClick={(e) => handleScrollTo(e, "#contact")}
               className="inline-flex items-center justify-center px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#adc6ff] text-black rounded-full hover:bg-[#8eb3ff] hover:shadow-lg hover:shadow-[#adc6ff]/30 hover:-translate-y-0.5 transition-all duration-300"
             >
-              Let's Talk
+              Let&apos;s Talk
             </a>
           </div>
 

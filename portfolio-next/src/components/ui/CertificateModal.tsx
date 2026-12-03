@@ -71,25 +71,10 @@ export default function CertificateModal({
           opacity: 1,
           y: 0,
           duration: 0.5,
-          ease: "cubic-bezier(0.16, 1, 0.3, 1)",
+          ease: "power3.out",
           delay: 0.05,
         }
       );
-    } else if (!isOpen && overlayRef.current && dialogRef.current) {
-      gsap.to(dialogRef.current, {
-        scale: 0.96,
-        opacity: 0,
-        y: 15,
-        duration: 0.25,
-        ease: "power2.in",
-      });
-      gsap.to(overlayRef.current, {
-        opacity: 0,
-        backdropFilter: "blur(0px)",
-        duration: 0.3,
-        ease: "power2.in",
-        pointerEvents: "none",
-      });
     }
   }, [isOpen]);
 

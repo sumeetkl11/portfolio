@@ -1,16 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  HERO_FRAME_COUNT,
+  fetchFrameBlob,
+  getCachedFrameBlob,
+} from "@/lib/assetPreloader";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FRAME_COUNT = 192;
+const PREFETCH_AHEAD = 14;
+const PREFETCH_BEHIND = 6;
+const ANCHOR_STEP = 12;
 
 export default function HeroScrollytelling() {
   const trackRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [frame0Ready, setFrame0Ready] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -18,25 +26,46 @@ export default function HeroScrollytelling() {
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
-    let animationFrameId: number;
-    const images: (HTMLImageElement | null)[] = new Array(FRAME_COUNT).fill(null);
-    const loadedMap = new Uint8Array(FRAME_COUNT);
+    const isMobileOrLowMem =
+      window.innerWidth < 768 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+    const maxDecoded = isMobileOrLowMem ? 20 : 32;
 
+    const bitmapCache = new Map<number, ImageBitmap>();
+    const decodingSet = new Set<number>();
     let targetIndex = 0;
     let isDisposed = false;
+    let lastW = 0;
+    let lastH = 0;
 
-    // Helper: Pad frame numbers e.g. 1 -> "001"
-    const getFrameUrl = (idx: number) => {
-      const num = String(idx + 1).padStart(3, "0");
-      return `/frames/ezgif-frame-${num}.jpg`;
+    const isAnchor = (idx: number) =>
+      idx === 0 || idx === HERO_FRAME_COUNT - 1 || idx % ANCHOR_STEP === 0;
+
+    const evictIfNeeded = () => {
+      while (bitmapCache.size > maxDecoded) {
+        let evicted = false;
+        for (const [key, bmp] of bitmapCache.entries()) {
+          if (!isAnchor(key) && Math.abs(key - targetIndex) > PREFETCH_AHEAD) {
+            bmp.close();
+            bitmapCache.delete(key);
+            evicted = true;
+            break;
+          }
+        }
+        if (!evicted) {
+          const oldestKey = bitmapCache.keys().next().value;
+          if (oldestKey === undefined || oldestKey === targetIndex) break;
+          bitmapCache.get(oldestKey)?.close();
+          bitmapCache.delete(oldestKey);
+        }
+      }
     };
 
-    // Draw frame to canvas with object-fit: cover
-    const drawCover = (img: HTMLImageElement) => {
+    const drawBitmapCover = (bmp: ImageBitmap) => {
       const cw = canvas.width;
       const ch = canvas.height;
-      const iw = img.naturalWidth || 1920;
-      const ih = img.naturalHeight || 1080;
+      const iw = bmp.width || 1920;
+      const ih = bmp.height || 1080;
 
       const scale = Math.max(cw / iw, ch / ih);
       const nw = iw * scale;
@@ -44,121 +73,116 @@ export default function HeroScrollytelling() {
       const nx = (cw - nw) / 2;
       const ny = (ch - nh) / 2;
 
-      ctx.drawImage(img, nx, ny, nw, nh);
+      ctx.drawImage(bmp, nx, ny, nw, nh);
     };
 
     const render = () => {
-      // Find nearest loaded frame to current targetIndex
-      let frameToDraw = images[targetIndex];
-      if (!frameToDraw || !loadedMap[targetIndex]) {
-        for (let delta = 1; delta < FRAME_COUNT; delta++) {
+      let bmp = bitmapCache.get(targetIndex);
+      if (!bmp) {
+        for (let delta = 1; delta < HERO_FRAME_COUNT; delta++) {
           const prev = targetIndex - delta;
-          if (prev >= 0 && loadedMap[prev] && images[prev]) {
-            frameToDraw = images[prev];
+          if (prev >= 0 && bitmapCache.has(prev)) {
+            bmp = bitmapCache.get(prev);
             break;
           }
           const next = targetIndex + delta;
-          if (next < FRAME_COUNT && loadedMap[next] && images[next]) {
-            frameToDraw = images[next];
+          if (next < HERO_FRAME_COUNT && bitmapCache.has(next)) {
+            bmp = bitmapCache.get(next);
             break;
           }
         }
       }
+      if (bmp) drawBitmapCover(bmp);
+    };
 
-      if (frameToDraw && frameToDraw.complete && frameToDraw.naturalWidth > 0) {
-        drawCover(frameToDraw);
+    const decodeBlob = async (blob: Blob): Promise<ImageBitmap> => {
+      if (isMobileOrLowMem) {
+        try {
+          return await createImageBitmap(blob, {
+            resizeWidth: 1280,
+            resizeHeight: 720,
+            resizeQuality: "medium",
+          });
+        } catch {
+          return createImageBitmap(blob);
+        }
+      }
+      return createImageBitmap(blob);
+    };
+
+    const ensureFrameDecoded = async (idx: number, priority: "high" | "low") => {
+      if (isDisposed || idx < 0 || idx >= HERO_FRAME_COUNT) return;
+      if (bitmapCache.has(idx) || decodingSet.has(idx)) {
+        // Refresh LRU position
+        const existing = bitmapCache.get(idx);
+        if (existing) {
+          bitmapCache.delete(idx);
+          bitmapCache.set(idx, existing);
+        }
+        return;
+      }
+
+      decodingSet.add(idx);
+      try {
+        const blob = getCachedFrameBlob(idx) ?? (await fetchFrameBlob(idx, priority));
+        if (!blob || isDisposed) return;
+
+        const bmp = await decodeBlob(blob);
+        if (isDisposed) {
+          bmp.close();
+          return;
+        }
+
+        bitmapCache.set(idx, bmp);
+        evictIfNeeded();
+
+        if (idx === 0) setFrame0Ready(true);
+        if (idx === targetIndex || Math.abs(targetIndex - idx) <= 2) {
+          render();
+        }
+      } catch {
+        // Ignore decode cancellations
+      } finally {
+        decodingSet.delete(idx);
       }
     };
 
-    // Responsive Canvas Resize with DPR clamping for high-DPI smoothness
+    const warmWindow = () => {
+      void ensureFrameDecoded(targetIndex, "high");
+      for (let d = 1; d <= PREFETCH_AHEAD; d++) {
+        void ensureFrameDecoded(targetIndex + d, d <= 6 ? "high" : "low");
+      }
+      for (let d = 1; d <= PREFETCH_BEHIND; d++) {
+        void ensureFrameDecoded(targetIndex - d, "low");
+      }
+    };
+
     const handleResize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = window.innerWidth;
       const height = window.innerHeight;
+      if (width === lastW && Math.abs(height - lastH) <= 100) return;
+      lastW = width;
+      lastH = height;
 
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.min(1920, Math.round(width * dpr));
+      canvas.height = Math.min(1080, Math.round(height * dpr));
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-
+      ctx.imageSmoothingQuality = "low";
       render();
     };
 
     handleResize();
     window.addEventListener("resize", handleResize);
 
-    // 1. Immediately load frame 0 for instant initial display
-    const firstImg = new Image();
-    firstImg.src = getFrameUrl(0);
-    images[0] = firstImg;
-    firstImg.onload = () => {
-      if (isDisposed) return;
-      loadedMap[0] = 1;
-      render();
-    };
+    // Decode Frame 0 + initial sparse anchors immediately
+    void ensureFrameDecoded(0, "high");
+    for (let i = ANCHOR_STEP; i < HERO_FRAME_COUNT; i += ANCHOR_STEP) {
+      void ensureFrameDecoded(i, "low");
+    }
+    warmWindow();
 
-    // 2. Progressive background preload with priority sparse anchors
-    const preloadSparse = () => {
-      // First pass: Preload every 4th frame so fast scrubs always have close anchors
-      for (let i = 0; i < FRAME_COUNT; i += 4) {
-        if (!images[i]) {
-          const img = new Image();
-          img.src = getFrameUrl(i);
-          images[i] = img;
-          img.onload = () => {
-            if (isDisposed) return;
-            loadedMap[i] = 1;
-            if (Math.abs(targetIndex - i) <= 2) {
-              render();
-            }
-          };
-        }
-      }
-
-      // Second pass: Preload all intermediate frames in idle batches
-      let idx = 1;
-      const loadNextBatch = () => {
-        if (isDisposed || idx >= FRAME_COUNT) return;
-        const end = Math.min(idx + 8, FRAME_COUNT);
-        for (; idx < end; idx++) {
-          if (!images[idx]) {
-            const img = new Image();
-            const curr = idx;
-            img.src = getFrameUrl(curr);
-            images[curr] = img;
-            img.onload = () => {
-              if (isDisposed) return;
-              loadedMap[curr] = 1;
-              if (targetIndex === curr) {
-                render();
-              }
-            };
-          }
-        }
-        if (typeof window !== "undefined") {
-          if ("requestIdleCallback" in window) {
-            (window as any).requestIdleCallback(loadNextBatch);
-          } else {
-            setTimeout(loadNextBatch, 16);
-          }
-        }
-      };
-
-      if (typeof window !== "undefined") {
-        if ("requestIdleCallback" in window) {
-          (window as any).requestIdleCallback(loadNextBatch);
-        } else {
-          setTimeout(loadNextBatch, 50);
-        }
-      }
-    };
-
-    preloadSparse();
-
-    // 3. Smooth scroll tracking with GSAP ScrollTrigger & RAF damped lerp
-    let currentProgress = 0;
-    let targetProgress = 0;
-
+    // Driven directly by Lenis + gsap.ticker via ScrollTrigger (zero double-smoothing lag)
     const st = ScrollTrigger.create({
       trigger: trackRef.current,
       start: "top top",
@@ -166,41 +190,41 @@ export default function HeroScrollytelling() {
       scrub: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
-        targetProgress = self.progress;
+        const nextIdx = Math.min(
+          HERO_FRAME_COUNT - 1,
+          Math.max(0, Math.round(self.progress * (HERO_FRAME_COUNT - 1)))
+        );
+        if (nextIdx !== targetIndex) {
+          targetIndex = nextIdx;
+          render();
+          warmWindow();
+        }
       },
     });
 
-    const tick = () => {
-      if (isDisposed) return;
-      // Damped lerp for buttery, natural inertia
-      const diff = targetProgress - currentProgress;
-      if (Math.abs(diff) > 0.0001) {
-        currentProgress += diff * 0.3; // Responsive & buttery smooth
-        const newTargetIndex = Math.min(
-          FRAME_COUNT - 1,
-          Math.max(0, Math.round(currentProgress * (FRAME_COUNT - 1)))
-        );
-        if (newTargetIndex !== targetIndex) {
-          targetIndex = newTargetIndex;
-          render();
-        }
-      }
-      animationFrameId = requestAnimationFrame(tick);
-    };
-
-    animationFrameId = requestAnimationFrame(tick);
-
     return () => {
       isDisposed = true;
-      cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", handleResize);
       st.kill();
+      for (const bmp of bitmapCache.values()) {
+        bmp.close();
+      }
+      bitmapCache.clear();
     };
   }, []);
 
   return (
     <div ref={trackRef} className="relative w-full" style={{ height: "400vh" }} id="top">
       <section className="sticky top-0 w-full h-screen bg-black overflow-hidden">
+        {!frame0Ready && (
+          <img
+            src="/frames-v2/frame-001.webp"
+            alt="Sumeet Kanhiya"
+            fetchPriority="high"
+            decoding="sync"
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+          />
+        )}
         <canvas
           ref={canvasRef}
           className="absolute inset-0 w-full h-full object-cover block"

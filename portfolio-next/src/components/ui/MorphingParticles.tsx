@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useMemo, useEffect } from "react";
+import { useRef, useMemo, useEffect, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const PARTICLE_COUNT = 5000;
+const PARTICLE_COUNT = 1500;
 
 interface MouseState {
   x: number;
@@ -182,16 +182,36 @@ function Particles({ mouseRef }: { mouseRef: React.RefObject<MouseState> }) {
 export default function MorphingParticles() {
   const containerRef = useRef<HTMLDivElement>(null);
   const mouseRef = useRef<MouseState>({ x: 0, y: 0, active: 0 });
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+      },
+      { threshold: 0, rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView) {
+      mouseRef.current.active = 0;
+      return;
+    }
+
     const handlePointerMove = (e: PointerEvent) => {
       const el = containerRef.current;
       if (!el) return;
 
       const rect = el.getBoundingClientRect();
-      const inView = e.clientY >= rect.top - 120 && e.clientY <= rect.bottom + 120;
+      const inside = e.clientY >= rect.top - 120 && e.clientY <= rect.bottom + 120;
 
-      if (inView) {
+      if (inside) {
         const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
         mouseRef.current.x = THREE.MathUtils.clamp(x, -1.5, 1.5);
@@ -213,14 +233,15 @@ export default function MorphingParticles() {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
     };
-  }, []);
+  }, [inView]);
 
   return (
     <div ref={containerRef} className="absolute inset-0 w-full h-full pointer-events-none z-0">
       <Canvas
+        frameloop={inView ? "always" : "demand"}
         camera={{ position: [0, 0, 8], fov: 45 }}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
       >
         <Particles mouseRef={mouseRef} />
       </Canvas>

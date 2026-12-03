@@ -91,11 +91,12 @@ export default function CustomCursor() {
       }
 
       // Check if hovering over any clickable / interactive element
-      const isInteractive = target.closest("a, button, [role='button'], .project-card, [data-cursor], input, textarea, select, [contenteditable='true']");
+      const isInteractive = target.closest(
+        "a, button, [role='button'], .project-card, [data-cursor], input, textarea, select, [contenteditable='true']"
+      );
 
       if (isInteractive && !isHoveringRef.current) {
         isHoveringRef.current = true;
-        // Smooth scale-up on interactive elements without clipping
         gsap.to(cursorDot, {
           scale: 1.22,
           duration: 0.25,
@@ -104,7 +105,6 @@ export default function CustomCursor() {
         });
       } else if (!isInteractive && isHoveringRef.current) {
         isHoveringRef.current = false;
-        // Revert to normal
         gsap.to(cursorDot, {
           scale: 1,
           duration: 0.25,
@@ -115,26 +115,23 @@ export default function CustomCursor() {
     };
 
     const handleMouseLeave = (e: MouseEvent) => {
-      if (!e.relatedTarget || e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
+      if (
+        !e.relatedTarget ||
+        e.clientY <= 0 ||
+        e.clientX <= 0 ||
+        e.clientX >= window.innerWidth ||
+        e.clientY >= window.innerHeight
+      ) {
         hideCursor();
       }
     };
 
-    const handleDocMouseLeave = () => {
-      hideCursor();
-    };
-
-    const handleDocMouseEnter = () => {
-      showCursor();
-    };
-
-    const handleWindowBlur = () => {
-      hideCursor();
-    };
+    const handleDocMouseLeave = () => hideCursor();
+    const handleDocMouseEnter = () => showCursor();
+    const handleWindowBlur = () => hideCursor();
 
     // Keyboard navigation detection
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Tab key indicates keyboard navigation
       if (e.key === "Tab") {
         isKeyboardModeRef.current = true;
         document.documentElement.classList.add("keyboard-nav");
@@ -173,7 +170,7 @@ export default function CustomCursor() {
   return (
     <div
       ref={cursorRef}
-      className="fixed top-0 left-0 pointer-events-none z-[9999] flex items-center justify-center opacity-0 cursor-none"
+      className="fixed top-0 left-0 pointer-events-none z-[9999] flex items-center justify-center opacity-0 cursor-none print:hidden"
       style={{
         width: 48,
         height: 48,
