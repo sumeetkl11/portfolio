@@ -57,16 +57,24 @@ export default function ProjectsSlider() {
       };
 
       const ctx = gsap.context(() => {
-        const horizontalDistance = Math.abs(getScrollAmount());
-        const scrollDistanceForAnimation = horizontalDistance * 2;
-        const holdDistance = window.innerHeight * 0.6;
-        const totalScrollDistance = scrollDistanceForAnimation + holdDistance;
+        const getDistances = () => {
+          const horizontalDistance = Math.abs(getScrollAmount());
+          const scrollDistanceForAnimation = horizontalDistance * 2;
+          const holdDistance = window.innerHeight * 0.6;
+          return {
+            scrollDistanceForAnimation,
+            holdDistance,
+            totalScrollDistance: scrollDistanceForAnimation + holdDistance,
+          };
+        };
+
+        const { scrollDistanceForAnimation, holdDistance, totalScrollDistance } = getDistances();
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: () => `+=${totalScrollDistance}`,
+            end: () => `+=${getDistances().totalScrollDistance}`,
             pin: true,
             pinSpacing: true,
             scrub: 1,
@@ -91,12 +99,18 @@ export default function ProjectsSlider() {
         ScrollTrigger.refresh();
       });
 
+      let lastWidth = window.innerWidth;
+      let resizeTimer: ReturnType<typeof setTimeout>;
       const handleResize = () => {
-        ScrollTrigger.refresh();
+        if (window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 150);
       };
       window.addEventListener("resize", handleResize);
 
       return () => {
+        clearTimeout(resizeTimer);
         window.removeEventListener("resize", handleResize);
         ctx.revert();
       };

@@ -26,7 +26,7 @@ export default function Certifications() {
           scale: 1,
           duration: 0.7,
           stagger: 0.1,
-          ease: "cubic-bezier(0.16, 1, 0.3, 1)",
+          ease: "power3.out",
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top 78%",

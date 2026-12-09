@@ -63,13 +63,6 @@ export default function Contact() {
     const fields = fieldsRef.current.filter(Boolean);
     if (fields.length === 0) return;
 
-    // Animate fields with stagger
-    fields.forEach((field, index) => {
-      if (field) {
-        animateFieldEntry(field, index * 0.15);
-      }
-    });
-
     // ScrollTrigger for visibility
     const st = ScrollTrigger.create({
       trigger: sectionRef.current,
