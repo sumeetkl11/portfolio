@@ -8,6 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
+const MAX_SCROLL_DELTA = 110;
+
 const LenisContext = createContext<Lenis | null>(null);
 
 export function useLenis() {
@@ -19,12 +21,21 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     const instance = new Lenis({
-      duration: 1.2,
+      duration: 1.35,
+      lerp: 0.08,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      touchMultiplier: 2,
+      wheelMultiplier: 0.85,
+      syncTouch: true,
+      syncTouchLerp: 0.08,
+      touchMultiplier: 1.0,
+      virtualScroll: (data) => {
+        data.deltaY = Math.max(-MAX_SCROLL_DELTA, Math.min(MAX_SCROLL_DELTA, data.deltaY));
+        data.deltaX = Math.max(-MAX_SCROLL_DELTA, Math.min(MAX_SCROLL_DELTA, data.deltaX));
+        return true;
+      },
     });
 
     queueMicrotask(() => setLenis(instance));
