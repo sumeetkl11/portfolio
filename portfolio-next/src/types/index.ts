@@ -18,6 +18,7 @@ export interface Experience {
   period: string;
   description: string;
   tags: string[];
+  highlights?: string[];
 }
 
 export interface Education {
@@ -25,6 +26,17 @@ export interface Education {
   degree: string;
   institution: string;
   period: string;
+  description: string;
+  coursework?: string[];
+}
+
+export interface SkillCategory {
+  category: string;
+  items: string[];
+}
+
+export interface CoreCompetency {
+  title: string;
   description: string;
 }
 
@@ -38,7 +50,6 @@ export interface Certification {
   verificationUrl?: string;
   pdfUrl?: string;
   badgeUrl?: string;
-  logoUrl?: string;
 }
 
 export interface Profile {

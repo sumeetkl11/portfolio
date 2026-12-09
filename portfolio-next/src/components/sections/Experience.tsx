@@ -16,8 +16,9 @@ export default function Experience() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    if (contentRef.current) {
-      const items = contentRef.current.querySelectorAll(".stagger-item");
+    if (!contentRef.current) return;
+    const ctx = gsap.context(() => {
+      const items = contentRef.current!.querySelectorAll(".stagger-item");
       gsap.fromTo(
         items,
         { opacity: 0, x: -30 },
@@ -26,14 +27,16 @@ export default function Experience() {
           x: 0,
           duration: 0.8,
           stagger: 0.12,
-          ease: "cubic-bezier(0.16, 1, 0.3, 1)",
+          ease: "power3.out",
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top 70%",
           },
         }
       );
-    }
+    }, containerRef);
+
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -55,7 +58,7 @@ export default function Experience() {
               Experience & Education
             </h2>
           </div>
-          <span className="text-sm font-mono text-zinc-400">2022 — PRESENT</span>
+          <span className="text-sm font-mono text-zinc-400">2024 — PRESENT</span>
         </div>
 
         <div className="space-y-16">
@@ -124,7 +127,7 @@ export default function Experience() {
                 </div>
                 <div>
                   <h4 className="text-lg sm:text-xl font-bold font-display uppercase tracking-wider text-white">
-                    Need Sumeet's Full Verified CV?
+                    Need Sumeet&apos;s Full Verified CV?
                   </h4>
                   <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-xl leading-relaxed">
                     Access the complete document with detailed project metrics, technical stacks, coursework, and contact credentials.
@@ -148,6 +151,13 @@ export default function Experience() {
                   <Download className="w-4 h-4" />
                   <span>Download PDF</span>
                 </a>
+                <Link
+                  href="/resume"
+                  className="flex-1 md:flex-initial px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 font-mono text-xs uppercase tracking-wider border border-white/10 transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Full CV Page</span>
+                </Link>
               </div>
             </div>
           </div>

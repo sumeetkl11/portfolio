@@ -1,20 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
-import { X, Download, ExternalLink, FileText, CheckCircle2, MapPin, Mail, Phone } from "lucide-react";
+import { X, Download, ExternalLink, FileText, MapPin, Mail, ShieldCheck } from "lucide-react";
 import { useResumeModal } from "@/context/ResumeModalContext";
 import { useLenis } from "@/components/layout/SmoothScroll";
-import { profile, experiences, education, projects, katanaSkills } from "@/lib/data";
+import {
+  profile,
+  experiences,
+  education,
+  projects,
+  skillCategories,
+  coreCompetencies,
+} from "@/lib/data";
+import { certifications } from "@/lib/certifications";
 
 export default function ResumeModal() {
   const { isOpen, closeResumeModal } = useResumeModal();
   const lenis = useLenis();
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [activeTab, setActiveTab] = useState<"pdf" | "text">("pdf");
   const [copiedEmail, setCopiedEmail] = useState(false);
   const resumeUrl = process.env.NEXT_PUBLIC_RESUME_URL || "/resume.pdf";
+  const [activeTab, setActiveTab] = useState<"pdf" | "text">("pdf");
 
   // Close on Escape key
   useEffect(() => {
@@ -61,25 +70,6 @@ export default function ResumeModal() {
           { scale: 1, opacity: 1, y: 0, duration: 0.7, ease: "expo.out", delay: 0.05 }
         );
       }
-    } else {
-      if (dialogRef.current) {
-        gsap.to(dialogRef.current, {
-          scale: 0.95,
-          opacity: 0,
-          y: 20,
-          duration: 0.35,
-          ease: "power2.in",
-        });
-      }
-      if (overlayRef.current) {
-        gsap.to(overlayRef.current, {
-          opacity: 0,
-          backdropFilter: "blur(0px)",
-          duration: 0.5,
-          ease: "power2.in",
-          pointerEvents: "none",
-        });
-      }
     }
   }, [isOpen]);
 
@@ -118,7 +108,7 @@ export default function ResumeModal() {
                   Sumeet Kanhiya
                 </h3>
                 <span className="text-[10px] font-mono tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                  CV 2025
+                  CV 2026
                 </span>
               </div>
               <p className="text-xs text-zinc-400 font-mono hidden sm:block">
@@ -128,50 +118,66 @@ export default function ResumeModal() {
           </div>
 
           {/* Center Tabs: PDF vs ATS Text */}
-          <div className="flex items-center rounded-xl bg-white/5 p-1 border border-white/10 text-xs font-mono">
-            <button
-              onClick={() => setActiveTab("pdf")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "pdf"
-                  ? "bg-white text-black font-semibold shadow"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              PDF Document
-            </button>
-            <button
-              onClick={() => setActiveTab("text")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "text"
-                  ? "bg-white text-black font-semibold shadow"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              Quick Overview (ATS)
-            </button>
-          </div>
+          {resumeUrl && (
+            <div className="flex items-center rounded-xl bg-white/5 p-1 border border-white/10 text-xs font-mono">
+              <button
+                onClick={() => setActiveTab("pdf")}
+                className={`px-3 py-1.5 rounded-lg transition-all ${
+                  activeTab === "pdf"
+                    ? "bg-white text-black font-semibold shadow"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                PDF Document
+              </button>
+              <button
+                onClick={() => setActiveTab("text")}
+                className={`px-3 py-1.5 rounded-lg transition-all ${
+                  activeTab === "text"
+                    ? "bg-white text-black font-semibold shadow"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                Quick Overview (ATS)
+              </button>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2">
-            <a
-              href={resumeUrl}
-              download="Sumeet_Kanhiya_CV.pdf"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-black text-xs font-medium hover:bg-zinc-200 transition-colors"
-              title="Download CV PDF"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Download</span>
-            </a>
-            <a
-              href={resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-medium border border-white/10 transition-colors"
-              title="Open in new tab"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Full Tab</span>
-            </a>
+            {resumeUrl ? (
+              <>
+                <a
+                  href={resumeUrl}
+                  download="Sumeet_Kanhiya_CV.pdf"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-black text-xs font-medium hover:bg-zinc-200 transition-colors"
+                  title="Download CV PDF"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Download</span>
+                </a>
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-medium border border-white/10 transition-colors"
+                  title="Open in new tab"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">Full Tab</span>
+                </a>
+              </>
+            ) : (
+              <Link
+                href="/resume"
+                onClick={closeResumeModal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-black text-xs font-medium hover:bg-zinc-200 transition-colors"
+                title="Open full printable CV page"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Full CV &amp; Print PDF</span>
+              </Link>
+            )}
             <button
               onClick={closeResumeModal}
               className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white flex items-center justify-center transition-colors ml-1"
@@ -184,7 +190,7 @@ export default function ResumeModal() {
 
         {/* Modal Body */}
         <div className="flex-1 overflow-hidden relative bg-black/60">
-          {activeTab === "pdf" ? (
+          {activeTab === "pdf" && resumeUrl ? (
             <div className="w-full h-full flex flex-col items-center justify-center">
               <object
                 data={`${resumeUrl}#toolbar=1&navpanes=0&scrollbar=1`}
@@ -197,7 +203,7 @@ export default function ResumeModal() {
                     PDF preview is not supported directly by your browser.
                   </p>
                   <p className="text-zinc-500 text-xs mb-6">
-                    You can switch to the "Quick Overview (ATS)" tab or download the official PDF directly.
+                    You can switch to the &quot;Quick Overview (ATS)&quot; tab or download the official PDF directly.
                   </p>
                   <div className="flex gap-4">
                     <a
@@ -291,16 +297,14 @@ export default function ResumeModal() {
                 {/* Core Skills */}
                 <div>
                   <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-white font-bold mb-3">
-                    Technical Proficiencies
+                    Technical Skills
                   </h2>
-                  <div className="flex flex-wrap gap-2">
-                    {katanaSkills.map((skill) => (
-                      <span
-                        key={skill.id}
-                        className="text-xs font-mono px-3 py-1 rounded-md bg-white/5 border border-white/10 text-zinc-300"
-                      >
-                        {skill.name}
-                      </span>
+                  <div className="space-y-2.5">
+                    {skillCategories.map((group) => (
+                      <div key={group.category} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-xs">
+                        <span className="font-mono text-zinc-400 sm:w-44 flex-shrink-0">{group.category}:</span>
+                        <span className="text-zinc-200 leading-relaxed">{group.items.join(" · ")}</span>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -318,9 +322,17 @@ export default function ResumeModal() {
                           <span className="text-xs font-mono text-zinc-400">{exp.period}</span>
                         </div>
                         <p className="text-sm text-zinc-300 mb-2">{exp.company}</p>
-                        <p className="text-xs md:text-sm text-zinc-400 leading-relaxed mb-3">
-                          {exp.description}
-                        </p>
+                        {exp.highlights && exp.highlights.length > 0 ? (
+                          <ul className="list-disc list-outside ml-4 space-y-1.5 text-xs md:text-sm text-zinc-400 leading-relaxed mb-3">
+                            {exp.highlights.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-xs md:text-sm text-zinc-400 leading-relaxed mb-3">
+                            {exp.description}
+                          </p>
+                        )}
                         <div className="flex flex-wrap gap-1.5">
                           {exp.tags.map((tag) => (
                             <span
@@ -339,32 +351,127 @@ export default function ResumeModal() {
                 {/* Key Engineered Systems */}
                 <div>
                   <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-white font-bold mb-4">
-                    Key Engineered Systems
+                    Featured Projects
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {projects.map((proj) => (
                       <div
                         key={proj.id}
-                        className="p-4 rounded-xl bg-white/[0.03] border border-white/10"
+                        className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3"
                       >
-                        <div className="flex items-center justify-between mb-2">
-                          <h3 className="text-base font-bold text-white">{proj.title}</h3>
-                          <span className="text-[10px] font-mono text-zinc-400 uppercase">
-                            {proj.category.split("·")[0]}
-                          </span>
-                        </div>
-                        <p className="text-xs text-zinc-400 mb-3 leading-relaxed">
-                          {proj.tagline}
-                        </p>
-                        <div className="flex flex-wrap gap-1">
-                          {proj.techStack.map((tech) => (
-                            <span
-                              key={tech}
-                              className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-zinc-400"
-                            >
-                              {tech}
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <h3 className="text-base font-bold text-white">{proj.title}</h3>
+                            <span className="text-[10px] font-mono text-zinc-400 uppercase">
+                              {proj.category.split("·")[0]}
                             </span>
-                          ))}
+                          </div>
+                          <p className="text-xs text-zinc-300 mb-2 leading-relaxed">
+                            {proj.description}
+                          </p>
+                          <div className="flex flex-wrap gap-3 text-[11px] font-mono text-[#adc6ff] mb-2">
+                            {proj.metrics.map((m) => (
+                              <span key={m.label}>{m.label}: {m.value}</span>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap gap-1">
+                            {proj.techStack.map((tech) => (
+                              <span
+                                key={tech}
+                                className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-zinc-400"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                          {(proj.liveUrl || proj.repoUrl) && (
+                            <div className="flex items-center gap-3 pt-1.5 border-t border-white/5 text-[11px] font-mono">
+                              {proj.liveUrl && (
+                                <a
+                                  href={proj.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-zinc-300 hover:text-white underline decoration-white/20"
+                                >
+                                  Live Demo ↗
+                                </a>
+                              )}
+                              {proj.repoUrl && (
+                                <a
+                                  href={proj.repoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-zinc-400 hover:text-white underline decoration-white/20"
+                                >
+                                  Source Code ↗
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Core Competencies */}
+                <div>
+                  <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-white font-bold mb-3">
+                    Core Competencies
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {coreCompetencies.map((comp) => (
+                      <div key={comp.title} className="p-3.5 rounded-xl bg-white/[0.02] border border-white/10">
+                        <h3 className="text-xs font-bold text-white mb-1">{comp.title}</h3>
+                        <p className="text-xs text-zinc-400 leading-relaxed">{comp.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Verified Certifications */}
+                <div>
+                  <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-white font-bold mb-4">
+                    Verified Certifications
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {certifications.map((cert) => (
+                      <div key={cert.id} className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 mb-1">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            <span>{cert.issuer} · {cert.issueDate}</span>
+                          </div>
+                          <h3 className="text-sm font-bold text-white">{cert.title}</h3>
+                          {cert.credentialId && (
+                            <p className="text-[10px] font-mono text-zinc-500 mt-1 break-all">
+                              ID: {cert.credentialId}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3 text-[11px] font-mono pt-1">
+                          {cert.verificationUrl && (
+                            <a
+                              href={cert.verificationUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-400/30"
+                            >
+                              Credly Verify ↗
+                            </a>
+                          )}
+                          {cert.pdfUrl && (
+                            <a
+                              href={cert.pdfUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-zinc-300 hover:text-white underline decoration-white/20"
+                            >
+                              Certificate PDF ↗
+                            </a>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -374,7 +481,7 @@ export default function ResumeModal() {
                 {/* Education */}
                 <div>
                   <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-white font-bold mb-4">
-                    Education & Credentials
+                    Education
                   </h2>
                   {education.map((edu) => (
                     <div key={edu.id} className="border-l-2 border-white/15 pl-4 ml-1">
@@ -383,9 +490,15 @@ export default function ResumeModal() {
                         <span className="text-xs font-mono text-zinc-400">{edu.period}</span>
                       </div>
                       <p className="text-sm text-zinc-300 mb-2">{edu.institution}</p>
-                      <p className="text-xs text-zinc-400 leading-relaxed">
+                      <p className="text-xs text-zinc-400 leading-relaxed mb-2">
                         {edu.description}
                       </p>
+                      {edu.coursework && edu.coursework.length > 0 && (
+                        <p className="text-xs text-zinc-400">
+                          <span className="font-mono text-zinc-300">Core Coursework:</span>{" "}
+                          {edu.coursework.join(", ")}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
