@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const LenisContext = createContext<Lenis | null>(null);
 
@@ -26,7 +27,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       touchMultiplier: 2,
     });
 
-    setLenis(instance);
+    queueMicrotask(() => setLenis(instance));
 
     instance.on("scroll", ScrollTrigger.update);
 
@@ -36,6 +37,17 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     gsap.ticker.add(tickerFn);
     gsap.ticker.lagSmoothing(0);
+
+    // Support cross-route hash navigation (e.g. /resume -> /#contact)
+    if (window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      requestAnimationFrame(() => {
+        const target = document.getElementById(targetId);
+        if (target) {
+          instance.scrollTo(target, { duration: 0.9 });
+        }
+      });
+    }
 
     return () => {
       gsap.ticker.remove(tickerFn);

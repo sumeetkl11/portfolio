@@ -41,11 +41,15 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Hide cursor on most interactive elements for custom cursor */
-  a:not(input):not(textarea):not(select),
-  button:not(input):not(textarea):not(select),
-  [role="button"]:not(input):not(textarea):not(select) {
-    cursor: none !important;
+  /* Hide OS cursor globally on fine-pointer desktop when custom cursor is active */
+  @media (pointer: fine) {
+    html,
+    body,
+    *,
+    *::before,
+    *::after {
+      cursor: none !important;
+    }
   }
 
   /* Show system cursor ONLY on form inputs where typing occurs */
@@ -190,5 +194,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 }
