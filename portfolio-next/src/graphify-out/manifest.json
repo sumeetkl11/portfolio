@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "components/layout/SmoothScroll.tsx": {
-    "mtime": 1796325353.1986146,
-    "seen": 1796325435.6011682,
-    "ast_hash": "e8252621beff5a6bff994e7bedb73576",
+    "mtime": 1796812087.402634,
+    "seen": 1796812150.182649,
+    "ast_hash": "7b1dffc90c85e5211ac37f5ce58d602b",
     "semantic_hash": ""
   },
   "components/sections/About.tsx": {
@@ -222,15 +222,15 @@
     "semantic_hash": ""
   },
   "components/ui/LoadingScreen.tsx": {
-    "mtime": 1795961343.8017182,
-    "seen": 1795961414.6930435,
-    "ast_hash": "9a40dc79d858fb1573d502736f19672f",
+    "mtime": 1796811746.936593,
+    "seen": 1796811788.7255552,
+    "ast_hash": "7afe7805bb18667c839aa15a7e610162",
     "semantic_hash": ""
   },
   "lib/assetPreloader.ts": {
-    "mtime": 1795965034.6953826,
-    "seen": 1795965320.0719135,
-    "ast_hash": "89df5c9aa29acf6dd1de404ba102e846",
+    "mtime": 1796811746.8891723,
+    "seen": 1796811788.7255552,
+    "ast_hash": "19b0bcb41a2a99fba4be1e6868b97f82",
     "semantic_hash": ""
   },
   "components/ui/PrintResumeButton.tsx": {
