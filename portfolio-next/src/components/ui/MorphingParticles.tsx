@@ -12,36 +12,52 @@ interface MouseState {
   active: number;
 }
 
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function Particles({ mouseRef }: { mouseRef: React.RefObject<MouseState> }) {
   const pointsRef = useRef<THREE.Points>(null);
-  
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
+
   const { positions, randoms } = useMemo(() => {
+    const rand = mulberry32(421337);
     const positions = new Float32Array(PARTICLE_COUNT * 3);
     const randoms = new Float32Array(PARTICLE_COUNT);
-    
+
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       // Create a sphere distribution
-      const r = 5 * Math.cbrt(Math.random());
-      const theta = Math.random() * 2 * Math.PI;
-      const phi = Math.acos(2 * Math.random() - 1);
-      
+      const r = 5 * Math.cbrt(rand());
+      const theta = rand() * 2 * Math.PI;
+      const phi = Math.acos(2 * rand() - 1);
+
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = r * Math.cos(phi);
-      
-      randoms[i] = Math.random();
+
+      randoms[i] = rand();
     }
-    
+
     return { positions, randoms };
   }, []);
 
-  const uniforms = useMemo(() => ({
-    uTime: { value: 0 },
-    uMouse: { value: new THREE.Vector2(0, 0) },
-    uMouseActive: { value: 0 },
-    uColor1: { value: new THREE.Color("#ffffff") },
-    uColor2: { value: new THREE.Color("#666666") }
-  }), []);
+  const initialUniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0, 0) },
+      uMouseActive: { value: 0 },
+      uColor1: { value: new THREE.Color("#ffffff") },
+      uColor2: { value: new THREE.Color("#666666") },
+    }),
+    []
+  );
 
   const smoothMouse = useRef({ x: 0, y: 0, active: 0 });
 
@@ -73,9 +89,11 @@ function Particles({ mouseRef }: { mouseRef: React.RefObject<MouseState> }) {
     const worldMouseX = smoothMouse.current.x * (3.3 * aspect);
     const worldMouseY = smoothMouse.current.y * 3.3;
 
-    uniforms.uTime.value = state.clock.elapsedTime;
-    uniforms.uMouse.value.set(worldMouseX, worldMouseY);
-    uniforms.uMouseActive.value = smoothMouse.current.active;
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+      materialRef.current.uniforms.uMouse.value.set(worldMouseX, worldMouseY);
+      materialRef.current.uniforms.uMouseActive.value = smoothMouse.current.active;
+    }
   });
 
   return (
@@ -91,10 +109,11 @@ function Particles({ mouseRef }: { mouseRef: React.RefObject<MouseState> }) {
         />
       </bufferGeometry>
       <shaderMaterial
+        ref={materialRef}
         transparent
         depthWrite={false}
         blending={THREE.AdditiveBlending}
-        uniforms={uniforms}
+        uniforms={initialUniforms}
         vertexShader={`
           uniform float uTime;
           uniform vec2 uMouse;

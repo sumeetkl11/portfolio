@@ -11,7 +11,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FormInput, FormTextarea, FormButton } from "@/components/ui/form";
 import { contactFormSchema, ContactFormData, ContactFormInput, FormStatus } from "@/lib/formValidation";
 import { useRateLimitTimer } from "@/hooks/useRateLimitTimer";
-import { animateFieldEntry, animateFormSuccess } from "@/hooks/useFormAnimation";
+import { animateFormSuccess } from "@/hooks/useFormAnimation";
 
 // Register GSAP plugin
 if (typeof window !== "undefined") {
@@ -35,7 +35,7 @@ export default function Contact() {
     formState: { errors, isSubmitting },
     trigger,
     watch,
-  } = useForm<ContactFormInput, any, ContactFormData>({
+  } = useForm<ContactFormInput, unknown, ContactFormData>({
     resolver: zodResolver(contactFormSchema),
     mode: "onBlur",
     defaultValues: {
@@ -62,6 +62,12 @@ export default function Contact() {
 
     const fields = fieldsRef.current.filter(Boolean);
     if (fields.length === 0) return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      gsap.set(fields, { opacity: 1, y: 0, rotateX: 0 });
+      return;
+    }
 
     // ScrollTrigger for visibility
     const st = ScrollTrigger.create({
@@ -105,9 +111,11 @@ export default function Contact() {
       });
 
       if (response.status === 429) {
+        const errorData = await response.json().catch(() => ({}));
+        const retrySeconds = Number(errorData.retryAfter) || 60;
         setSubmitStatus("rate-limited");
-        setErrorMessage(`Rate limit exceeded. Please wait ${secondsRemaining || 60} seconds.`);
-        startTimer(60);
+        setErrorMessage(`Rate limit exceeded. Please wait ${retrySeconds} seconds.`);
+        startTimer(retrySeconds);
         return;
       }
 

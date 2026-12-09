@@ -3,7 +3,6 @@ import { contactFormSchema } from "@/lib/formValidation";
 
 // Rate limiting configuration
 const RATE_LIMIT_WINDOW = 60_000; // 60 seconds
-const RATE_LIMIT_MAX_REQUESTS = 1;
 
 // Fallback in-memory store (only used if KV is unavailable)
 const rateLimitMap = new Map<string, number>();
@@ -64,26 +63,6 @@ async function checkRateLimit(ip: string): Promise<{ limited: boolean; retryAfte
 }
 
 export async function POST(req: Request) {
-  // Get IP with fallbacks for different hosting environments
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  const realIp = req.headers.get("x-real-ip");
-  const ip = forwardedFor?.split(",")[0]?.trim() || realIp || "unknown";
-
-  // Check rate limit
-  const { limited, retryAfter } = await checkRateLimit(ip);
-
-  if (limited) {
-    return NextResponse.json(
-      { error: "Too many requests. Please wait a minute.", retryAfter },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": retryAfter.toString(),
-        }
-      }
-    );
-  }
-
   try {
     const body = await req.json();
 
@@ -114,11 +93,31 @@ export async function POST(req: Request) {
       );
     }
 
+    // Get IP with fallbacks for different hosting environments
+    const forwardedFor = req.headers.get("x-forwarded-for");
+    const realIp = req.headers.get("x-real-ip");
+    const ip = forwardedFor?.split(",")[0]?.trim() || realIp || "unknown";
+
+    // Check rate limit only after valid non-spam submission
+    const { limited, retryAfter } = await checkRateLimit(ip);
+
+    if (limited) {
+      return NextResponse.json(
+        { error: "Too many requests. Please wait a minute.", retryAfter },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": retryAfter.toString(),
+          },
+        }
+      );
+    }
+
     if (process.env.RESEND_API_KEY && process.env.CONTACT_EMAIL) {
       const { Resend } = await import("resend");
       const resend = new Resend(process.env.RESEND_API_KEY);
 
-      const { data, error } = await resend.emails.send({
+      const { error } = await resend.emails.send({
         from: "Portfolio <onboarding@resend.dev>",
         to: process.env.CONTACT_EMAIL,
         replyTo: email,

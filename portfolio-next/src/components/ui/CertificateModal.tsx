@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { X, Download, ExternalLink, ShieldCheck, Eye, Sparkles } from "lucide-react";
+import { X, Download, ExternalLink, ShieldCheck, Eye } from "lucide-react";
 import { Certification } from "@/types";
 import { useLenis } from "@/components/layout/SmoothScroll";
 
@@ -20,7 +20,9 @@ export default function CertificateModal({
   const lenis = useLenis();
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [activeTab, setActiveTab] = useState<"badge" | "full">("badge");
+  const [activeTab, setActiveTab] = useState<"badge" | "full">(
+    certification?.badgeUrl ? "badge" : "full"
+  );
   const [isLoadingPdf, setIsLoadingPdf] = useState(true);
 
   // Close on Escape key & manage scroll lock
@@ -44,14 +46,6 @@ export default function CertificateModal({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, lenis, onClose]);
-
-  // Reset tab & loading state when certification changes
-  useEffect(() => {
-    if (certification) {
-      setActiveTab(certification.badgeUrl ? "badge" : "full");
-      setIsLoadingPdf(true);
-    }
-  }, [certification]);
 
   // GSAP animation
   useEffect(() => {

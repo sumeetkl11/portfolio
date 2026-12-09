@@ -37,8 +37,8 @@ const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(
     }, [props.value]);
 
     // Merge refs
-    const mergedRef = (node: HTMLTextAreaElement) => {
-      (autoResizeRef as any).current = node;
+    const mergedRef = (node: HTMLTextAreaElement | null) => {
+      (autoResizeRef as React.MutableRefObject<HTMLTextAreaElement | null>).current = node;
       if (typeof ref === "function") {
         ref(node);
       } else if (ref) {

@@ -33,9 +33,10 @@ export default function LoadingScreen() {
     document.body.style.overflow = "hidden";
     lenis?.stop();
 
+    let isCancelled = false;
     let settled = false;
     const finish = () => {
-      if (settled) return;
+      if (isCancelled || settled) return;
       settled = true;
       sessionStorage.setItem(SESSION_KEY, "1");
       setProgress(100);
@@ -49,17 +50,19 @@ export default function LoadingScreen() {
     Promise.all([
       document.fonts.ready,
       runTier0PriorityPreload((pct, label) => {
-        if (!settled) {
+        if (!isCancelled && !settled) {
           setProgress(pct);
           setStageLabel(label);
         }
       }),
     ]).then(() => {
+      if (isCancelled) return;
       clearTimeout(failSafeTimer);
       setTimeout(finish, 120);
     });
 
     return () => {
+      isCancelled = true;
       clearTimeout(failSafeTimer);
       document.body.style.overflow = "";
       lenis?.start();
@@ -106,10 +109,10 @@ export default function LoadingScreen() {
           <span className="font-mono font-bold text-lg text-white tracking-widest">SK</span>
         </div>
 
-        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white uppercase flex items-center gap-1.5">
+        <p className="text-xl md:text-2xl font-bold tracking-tight text-white uppercase flex items-center gap-1.5">
           <span>SUMEET</span>
           <span className="text-zinc-500 font-light">KANHIYA</span>
-        </h1>
+        </p>
         <p className="text-xs font-mono text-[#adc6ff] tracking-[0.25em] uppercase mt-1">
           Systems Architect
         </p>

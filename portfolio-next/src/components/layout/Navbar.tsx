@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { profile } from "@/lib/data";
 import clsx from "clsx";
 import { useLenis } from "@/components/layout/SmoothScroll";
@@ -91,6 +93,9 @@ export default function Navbar() {
     if (!target) return;
 
     if (lenis) {
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.refresh();
+      lenis.resize();
       lenis.scrollTo(target, {
         duration: 1.2,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -99,6 +104,8 @@ export default function Navbar() {
       target.scrollIntoView({ behavior: "smooth" });
     }
   };
+
+  if (pathname === "/resume") return null;
 
   return (
     <header

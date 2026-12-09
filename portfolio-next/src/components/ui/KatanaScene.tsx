@@ -178,6 +178,7 @@ export default function KatanaScene({
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement | null)?.closest("button")) return;
     isDraggingRef.current = true;
     dragMovedRef.current = false;
     dragStartXRef.current = e.clientX;

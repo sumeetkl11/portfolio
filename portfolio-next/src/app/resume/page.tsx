@@ -13,6 +13,7 @@ import {
 } from "@/lib/data";
 import { certifications } from "@/lib/certifications";
 import PrintResumeButton from "@/components/ui/PrintResumeButton";
+import ResumeViewToggle from "@/components/ui/ResumeViewToggle";
 
 export const metadata: Metadata = {
   title: "Sumeet Kanhiya | Curriculum Vitae & Resume",
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sumeet Kanhiya | Curriculum Vitae & Resume",
     description: "Official Resume and Curriculum Vitae of Sumeet Kanhiya, Systems Architect & Full-Stack Developer.",
-    url: "https://sumeetkanhiya.dev/resume",
+    url: "https://sumeetkanhiya.vercel.app/resume",
     siteName: "Sumeet Kanhiya",
     images: [{ url: "/og-cover.jpg", width: 1200, height: 630, alt: "Sumeet Kanhiya CV" }],
   },
@@ -31,7 +32,7 @@ export default function ResumePage() {
   const resumeUrl = process.env.NEXT_PUBLIC_RESUME_URL || (hasLocalPdf ? "/resume.pdf" : "");
 
   return (
-    <div className="min-h-screen print:min-h-0 bg-black text-white print:bg-white print:text-black flex flex-col selection:bg-white/20 pt-20 print:pt-0">
+    <div className="min-h-screen print:min-h-0 bg-black text-white print:bg-white print:text-black flex flex-col selection:bg-white/20">
       {/* Top Bar Navigation */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-black/80 backdrop-blur-xl px-6 py-4 print:hidden">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
@@ -118,30 +119,35 @@ export default function ResumePage() {
           )}
         </div>
 
-        {resumeUrl ? (
-          <div className="flex-1 w-full min-h-[78vh] rounded-2xl border border-white/15 bg-zinc-950/60 overflow-hidden shadow-2xl relative">
-            <object
-              data={`${resumeUrl}#toolbar=1&navpanes=0&scrollbar=1`}
-              type="application/pdf"
-              className="w-full h-full min-h-[78vh]"
-            >
-              <div className="flex flex-col items-center justify-center p-12 text-center h-full min-h-[500px]">
-                <p className="text-zinc-300 mb-4 text-sm">
-                  Your browser doesn&apos;t support embedded PDFs.
-                </p>
-                <a
-                  href={resumeUrl}
-                  download="Sumeet_Kanhiya_CV.pdf"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black font-semibold text-xs uppercase tracking-wider hover:bg-zinc-200 transition-colors"
+        <ResumeViewToggle
+          hasPdf={Boolean(resumeUrl)}
+          pdfSlot={
+            resumeUrl ? (
+              <div className="flex-1 w-full min-h-[78vh] rounded-2xl border border-white/15 bg-zinc-950/60 overflow-hidden shadow-2xl relative">
+                <object
+                  data={`${resumeUrl}#toolbar=1&navpanes=0&scrollbar=1`}
+                  type="application/pdf"
+                  className="w-full h-full min-h-[78vh]"
                 >
-                  <Download className="w-4 h-4" />
-                  Download Sumeet&apos;s CV Directly
-                </a>
+                  <div className="flex flex-col items-center justify-center p-12 text-center h-full min-h-[500px]">
+                    <p className="text-zinc-300 mb-4 text-sm">
+                      Your browser doesn&apos;t support embedded PDFs.
+                    </p>
+                    <a
+                      href={resumeUrl}
+                      download="Sumeet_Kanhiya_CV.pdf"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-black font-semibold text-xs uppercase tracking-wider hover:bg-zinc-200 transition-colors"
+                    >
+                      <Download className="w-4 h-4" />
+                      Download Sumeet&apos;s CV Directly
+                    </a>
+                  </div>
+                </object>
               </div>
-            </object>
-          </div>
-        ) : (
-          <div className="space-y-8 rounded-2xl border border-white/10 bg-zinc-950/60 p-6 md:p-10 print:border-none print:bg-white print:p-0 print:space-y-5">
+            ) : null
+          }
+          atsSlot={
+            <div className="space-y-8 rounded-2xl border border-white/10 bg-zinc-950/60 p-6 md:p-10 print:border-none print:bg-white print:p-0 print:space-y-5">
             <section>
               <h2 className="text-xs font-mono uppercase tracking-widest text-[#adc6ff] print:text-black print:font-bold mb-2.5">
                 Professional Summary
@@ -314,7 +320,8 @@ export default function ResumePage() {
               ))}
             </section>
           </div>
-        )}
+          }
+        />
       </main>
     </div>
   );

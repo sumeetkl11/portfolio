@@ -2,35 +2,24 @@ import { useState, useEffect } from "react";
 
 export function useRateLimitTimer(initialSeconds: number = 0) {
   const [secondsRemaining, setSecondsRemaining] = useState(initialSeconds);
-  const [isActive, setIsActive] = useState(initialSeconds > 0);
+  const isActive = secondsRemaining > 0;
 
   useEffect(() => {
-    if (!isActive || secondsRemaining <= 0) {
-      setIsActive(false);
-      return;
-    }
+    if (secondsRemaining <= 0) return;
 
     const interval = setInterval(() => {
-      setSecondsRemaining((prev) => {
-        if (prev <= 1) {
-          setIsActive(false);
-          return 0;
-        }
-        return prev - 1;
-      });
+      setSecondsRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isActive, secondsRemaining]);
+  }, [secondsRemaining]);
 
   const startTimer = (seconds: number) => {
-    setSecondsRemaining(seconds);
-    setIsActive(true);
+    setSecondsRemaining(Math.max(0, seconds));
   };
 
   const resetTimer = () => {
     setSecondsRemaining(0);
-    setIsActive(false);
   };
 
   return {

@@ -88,6 +88,7 @@ export default function Certifications() {
 
       {/* Certificate Modal */}
       <CertificateModal
+        key={selectedCertification?.id ?? "closed"}
         certification={selectedCertification}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
