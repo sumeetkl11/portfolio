@@ -44,7 +44,7 @@ export default function LoadingScreen() {
       startTier1BackgroundPreload();
     };
 
-    const failSafeTimer = setTimeout(finish, 6000);
+    const failSafeTimer = setTimeout(finish, 20000);
 
     Promise.all([
       document.fonts.ready,
