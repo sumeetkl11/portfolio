@@ -5,7 +5,6 @@ import SmoothScroll from "@/components/layout/SmoothScroll";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CustomCursor from "@/components/ui/CustomCursor";
-import LoadingScreen from "@/components/ui/LoadingScreen";
 import { ResumeModalProvider } from "@/context/ResumeModalContext";
 import ResumeModal from "@/components/ui/ResumeModal";
 
@@ -50,7 +49,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased bg-[#0a0a0b] text-white selection:bg-white/30 cursor-none`}>
-        <LoadingScreen />
         <ResumeModalProvider>
           <CustomCursor />
           <SmoothScroll>

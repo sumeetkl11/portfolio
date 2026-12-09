@@ -2,67 +2,97 @@
 
 import { useEffect, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLenis } from "@/components/layout/SmoothScroll";
+import {
+  runTier0PriorityPreload,
+  startTier1BackgroundPreload,
+} from "@/lib/assetPreloader";
+
+const SESSION_KEY = "sk_portfolio_warmed_v1";
 
 export default function LoadingScreen() {
+  const lenis = useLenis();
   const [progress, setProgress] = useState(0);
-  const [isReady, setIsReady] = useState(false);
+  const [stageLabel, setStageLabel] = useState("PRIORITIZING CORE ASSETS...");
+  const [isDone, setIsDone] = useState(false);
   const [shouldRender, setShouldRender] = useState(true);
 
   useEffect(() => {
-    // Progress interval for smooth perceived loading feedback
-    const progressInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 92) {
-          clearInterval(progressInterval);
-          return 92;
-        }
-        return prev + Math.floor(Math.random() * 8) + 4;
-      });
-    }, 120);
+    if (typeof window === "undefined") return;
 
-    const startTime = Date.now();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const alreadyWarmed = sessionStorage.getItem(SESSION_KEY) === "1";
+
+    if (reducedMotion || alreadyWarmed) {
+      startTier1BackgroundPreload();
+      queueMicrotask(() => setShouldRender(false));
+      return;
+    }
+
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      sessionStorage.setItem(SESSION_KEY, "1");
+      setProgress(100);
+      setStageLabel("READY");
+      setIsDone(true);
+      startTier1BackgroundPreload();
+    };
+
+    const failSafeTimer = setTimeout(finish, 6000);
 
     Promise.all([
-      typeof document !== "undefined" ? document.fonts.ready : Promise.resolve(),
-      new Promise((resolve) => setTimeout(resolve, 1400)), // minimum smooth presentation threshold
+      document.fonts.ready,
+      runTier0PriorityPreload((pct, label) => {
+        if (!settled) {
+          setProgress(pct);
+          setStageLabel(label);
+        }
+      }),
     ]).then(() => {
-      const elapsed = Date.now() - startTime;
-      const remaining = Math.max(0, 1400 - elapsed);
-
-      setTimeout(() => {
-        setProgress(100);
-        setTimeout(() => setIsReady(true), 250);
-      }, remaining);
+      clearTimeout(failSafeTimer);
+      setTimeout(finish, 120);
     });
 
-    return () => clearInterval(progressInterval);
-  }, []);
+    return () => {
+      clearTimeout(failSafeTimer);
+      document.body.style.overflow = "";
+      lenis?.start();
+    };
+  }, [lenis]);
 
   useEffect(() => {
-    if (isReady) {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          setShouldRender(false);
-        },
-      });
+    if (!isDone) return;
 
-      tl.to(".loading-bar-container", {
+    const tl = gsap.timeline({
+      onComplete: () => {
+        document.body.style.overflow = "";
+        lenis?.start();
+        setShouldRender(false);
+        ScrollTrigger.refresh();
+      },
+    });
+
+    tl.to(".loading-bar-container", {
+      opacity: 0,
+      y: -8,
+      duration: 0.25,
+      ease: "power2.out",
+    }).to(
+      ".loading-screen",
+      {
         opacity: 0,
-        y: -10,
-        duration: 0.35,
-        ease: "power2.out",
-      })
-      .to(
-        ".loading-screen",
-        {
-          opacity: 0,
-          duration: 0.65,
-          ease: "power3.inOut",
-        },
-        "-=0.1"
-      );
-    }
-  }, [isReady]);
+        duration: 0.45,
+        ease: "power3.inOut",
+      },
+      "-=0.05"
+    );
+  }, [isDone, lenis]);
 
   if (!shouldRender) return null;
 
@@ -71,12 +101,9 @@ export default function LoadingScreen() {
       className="loading-screen fixed inset-0 z-[99999] bg-[#0a0a0b] flex flex-col items-center justify-center select-none"
       style={{ willChange: "opacity" }}
     >
-      {/* Brand Identity / Animated Monogram */}
       <div className="flex flex-col items-center mb-8">
-        <div className="relative flex items-center justify-center mb-4">
-          <div className="w-12 h-12 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md flex items-center justify-center shadow-[0_0_30px_rgba(173,198,255,0.15)]">
-            <span className="font-mono font-bold text-lg text-white tracking-widest">SK</span>
-          </div>
+        <div className="w-12 h-12 rounded-xl border border-white/10 bg-white/5 backdrop-blur-md flex items-center justify-center shadow-[0_0_30px_rgba(173,198,255,0.15)] mb-4">
+          <span className="font-mono font-bold text-lg text-white tracking-widest">SK</span>
         </div>
 
         <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white uppercase flex items-center gap-1.5">
@@ -88,20 +115,17 @@ export default function LoadingScreen() {
         </p>
       </div>
 
-      {/* Progress Bar with Glow */}
-      <div className="loading-bar-container w-52 sm:w-64 flex flex-col items-center">
+      <div className="loading-bar-container w-56 sm:w-72 flex flex-col items-center">
         <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden relative">
           <div
-            className="h-full bg-gradient-to-r from-[#adc6ff] via-[#d0bcff] to-[#adc6ff] transition-all duration-200 ease-out rounded-full shadow-[0_0_12px_rgba(173,198,255,0.8)]"
+            className="h-full bg-gradient-to-r from-[#adc6ff] via-[#d0bcff] to-[#adc6ff] transition-[width] duration-150 ease-out rounded-full shadow-[0_0_12px_rgba(173,198,255,0.8)]"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <div className="w-full flex items-center justify-between mt-2.5 px-0.5 text-[11px] font-mono text-zinc-500">
-          <span className="tracking-wider">
-            {progress < 100 ? "INITIALIZING NEXUS..." : "READY"}
-          </span>
-          <span className="text-zinc-400 font-medium">{Math.min(100, Math.round(progress))}%</span>
+        <div className="w-full flex items-center justify-between mt-2.5 px-0.5 text-[10px] font-mono text-zinc-500">
+          <span className="tracking-wider truncate max-w-[75%]">{stageLabel}</span>
+          <span className="text-zinc-400 font-medium">{progress}%</span>
         </div>
       </div>
     </div>

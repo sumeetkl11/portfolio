@@ -165,9 +165,9 @@ export default function ProfileHero() {
               src="/sumeet-hero.jpg"
               alt="Sumeet Kanhiya"
               fill
+              unoptimized
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-contain object-bottom lg:object-right-bottom drop-shadow-2xl"
-              priority
             />
 
             {/* Seamless Black Edge Fades (No Box, No Seam) */}
