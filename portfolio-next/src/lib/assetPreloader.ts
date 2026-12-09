@@ -1,13 +1,20 @@
 "use client";
 
+const ASSET_BASE_URL = (process.env.NEXT_PUBLIC_ASSET_BASE_URL ?? "").replace(/\/+$/, "");
+
+export function getAssetUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return ASSET_BASE_URL ? `${ASSET_BASE_URL}${normalizedPath}` : normalizedPath;
+}
+
 export const HERO_FRAME_COUNT = 192;
-export const MODEL_URL = "/models/katana.glb";
+export const MODEL_URL = getAssetUrl("/models/katana.glb");
 export const HERO_PORTRAIT_URL = "/sumeet-hero.jpg";
 export const PROFILE_3D_URL = "/sumeet-profile-3d.png";
 
 export const getHeroFrameUrl = (idx: number) => {
   const num = String(idx + 1).padStart(3, "0");
-  return `/frames-v2/frame-${num}.webp`;
+  return getAssetUrl(`/frames-v2/frame-${num}.webp`);
 };
 
 // Compressed WebP Blob bank (~8.87 MB total for all 192 frames)

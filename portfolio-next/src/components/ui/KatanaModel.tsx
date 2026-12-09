@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Skill } from "@/types";
+import { MODEL_URL } from "@/lib/assetPreloader";
 
 interface KatanaModelProps {
   skill: Skill;
@@ -226,7 +227,7 @@ export default function KatanaModel({
   const pointerPosRef = useRef({ x: 0, y: 0 });
   const reducedMotionRef = useRef(false);
 
-  const gltf = useGLTF("/models/katana.glb");
+  const gltf = useGLTF(MODEL_URL);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -487,4 +488,4 @@ export default function KatanaModel({
   );
 }
 
-useGLTF.preload("/models/katana.glb");
+useGLTF.preload(MODEL_URL);

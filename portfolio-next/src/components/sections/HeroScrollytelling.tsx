@@ -7,6 +7,7 @@ import {
   HERO_FRAME_COUNT,
   fetchFrameBlob,
   getCachedFrameBlob,
+  getHeroFrameUrl,
 } from "@/lib/assetPreloader";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -218,7 +219,7 @@ export default function HeroScrollytelling() {
       <section className="sticky top-0 w-full h-screen bg-black overflow-hidden">
         {!frame0Ready && (
           <img
-            src="/frames-v2/frame-001.webp"
+            src={getHeroFrameUrl(0)}
             alt="Sumeet Kanhiya"
             fetchPriority="high"
             decoding="sync"
