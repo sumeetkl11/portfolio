@@ -95,30 +95,36 @@ export function runTier0PriorityPreload(
   if (tier0Promise) return tier0Promise;
 
   tier0Promise = (async () => {
-    // Dense anchor frames + first 12 scrub frames for instant zero-choppy entry
+    // Load anchors first, then every remaining Hero frame so 100% of frames sit in blobBank before reveal
     const anchorSet = new Set<number>([0, HERO_FRAME_COUNT - 1]);
     for (let i = 0; i < HERO_FRAME_COUNT; i += 8) anchorSet.add(i);
     for (let i = 1; i <= 12; i++) anchorSet.add(i);
-    const tier0FrameIds = Array.from(anchorSet).sort((a, b) => a - b);
 
-    const totalTasks = tier0FrameIds.length + 3; // + katana.glb + 2 portraits
+    const orderedFrameIds: number[] = Array.from(anchorSet).sort((a, b) => a - b);
+    for (let i = 0; i < HERO_FRAME_COUNT; i++) {
+      if (!anchorSet.has(i)) orderedFrameIds.push(i);
+    }
+
+    const totalTasks = orderedFrameIds.length + 3; // + katana.glb + 2 portraits
     let completed = 0;
+    let framesLoaded = 0;
 
     const report = (label: string) => {
       const pct = Math.min(99, Math.round((completed / totalTasks) * 100));
       onProgress(pct, label);
     };
 
-    report("LOADING HERO SEQUENCE...");
+    report("LOADING HERO FRAME 0...");
 
     // Step 1: Frame 0 + KatanaScene chunk warm-up immediately at highest priority
     void import("@/components/ui/KatanaScene");
     await fetchFrameBlob(0, "high");
     completed++;
-    report("PRIORITIZING FRAMES & 3D MODEL...");
+    framesLoaded++;
+    report("LOADING 3D KATANA & PORTRAITS...");
 
-    // Step 2: Parallel queue (max 6 concurrent) for Tier 0 frames + GLB + key portraits
-    type Task = { label: string; run: () => Promise<void> };
+    // Step 2: Parallel queue (10 concurrent HTTP/2 slots) for Katana GLB, portraits, and all 192 frames
+    type Task = { isFrame?: boolean; label: string; run: () => Promise<void> };
     const queue: Task[] = [
       {
         label: "LOADING 3D KATANA MODEL...",
@@ -132,23 +138,32 @@ export function runTier0PriorityPreload(
         label: "LOADING PORTRAIT ASSETS...",
         run: () => fetchUrlWithProgress(PROFILE_3D_URL, "high", () => {}),
       },
-      ...tier0FrameIds
+      ...orderedFrameIds
         .filter((id) => id !== 0)
         .map((id) => ({
-          label: "STREAMING SCROLL FRAMES...",
+          isFrame: true,
+          label: "LOADING HERO FRAMES",
           run: async () => {
             await fetchFrameBlob(id, "high");
           },
         })),
     ];
 
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const workerCount = conn?.saveData ? 4 : 10;
+
     let cursor = 0;
-    const workers = Array.from({ length: 6 }, async () => {
+    const workers = Array.from({ length: workerCount }, async () => {
       while (cursor < queue.length) {
         const task = queue[cursor++];
         await task.run();
         completed++;
-        report(task.label);
+        if (task.isFrame) {
+          framesLoaded++;
+          report(`LOADING HERO FRAMES (${framesLoaded}/${HERO_FRAME_COUNT})...`);
+        } else {
+          report(task.label);
+        }
       }
     });
 
