@@ -1,19 +1,18 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { katanaSkills } from "@/lib/data";
 import dynamic from "next/dynamic";
 
-// Lazy load Three.js component to reduce initial bundle by ~180KB
 const KatanaScene = dynamic(() => import("@/components/ui/KatanaScene"), {
   loading: () => (
     <div className="flex items-center justify-center w-full h-full">
       <div className="text-center">
-        <div className="w-12 h-12 mx-auto mb-3 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-        <p className="text-sm font-mono text-zinc-400">Loading 3D Experience...</p>
+        <div className="w-10 h-10 mx-auto mb-3 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+        <p className="text-xs font-mono text-zinc-400 tracking-wider uppercase">Forging 3D Katana...</p>
       </div>
     </div>
   ),
@@ -24,12 +23,43 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function KatanaSkills() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [shouldMountScene, setShouldMountScene] = useState(false);
   const containerRef = useRef<HTMLElement>(null);
   const cardWrapperRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const tagRef = useRef<HTMLDivElement>(null);
 
   const currentSkill = katanaSkills[activeIndex] || katanaSkills[0];
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let mounted = false;
+    const mount = () => {
+      if (mounted) return;
+      mounted = true;
+      setShouldMountScene(true);
+      observer.disconnect();
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) mount();
+      },
+      { rootMargin: "1600px" }
+    );
+    observer.observe(el);
+
+    // Mount on the next animation frame so WebGL, GLB parse, and shader compilation
+    // complete immediately in background (offscreen frame loop pauses via frameloop="demand").
+    const rafId = requestAnimationFrame(mount);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useGSAP(() => {
     if (!containerRef.current || !cardWrapperRef.current) return;
@@ -149,18 +179,20 @@ export default function KatanaSkills() {
             </div>
           </div>
 
-          {/* ── 3D Scene (Positioned cleanly across card) ── */}
+          {/* ── 3D Scene (Mounted proactively on idle / near viewport for instant arrival) ── */}
           <div className="absolute inset-0 w-full h-full z-10 cursor-none">
-            <KatanaScene
-              skills={katanaSkills}
-              activeIndex={activeIndex}
-              onActiveChange={setActiveIndex}
-            />
+            {shouldMountScene && (
+              <KatanaScene
+                skills={katanaSkills}
+                activeIndex={activeIndex}
+                onActiveChange={setActiveIndex}
+              />
+            )}
           </div>
 
           {/* ── Subtitle / Control Cue inside bottom of card ── */}
           <div className="relative z-20 pb-2 text-center text-[9px] md:text-[11px] font-mono text-white/30 tracking-widest uppercase pointer-events-none select-none">
-            Scroll or Drag to Explore · Finite Exhibition
+            Scroll, Drag, Click, or ← → Keys · Interactive 3D Exhibition
           </div>
         </div>
       </div>
