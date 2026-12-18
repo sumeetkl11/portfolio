@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { projects, type Project } from "@/lib/data";
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { projects } from "@/lib/data";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import CinematicDialog from "@/components/ui/CinematicDialog";
 import { ExternalLink, ArrowUpRight } from "lucide-react";
 
 function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -16,11 +16,10 @@ function GithubIcon({ className = "w-4 h-4" }: { className?: string }) {
 }
 
 export default function ProjectsSlider() {
+  const router = useRouter();
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const sliderTrackRef = useRef<HTMLDivElement>(null);
-
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -158,11 +157,11 @@ export default function ProjectsSlider() {
                 role="button"
                 tabIndex={0}
                 aria-label={`Inspect ${project.title} architecture`}
-                onClick={() => setSelectedProject(project)}
+                onClick={() => router.push(`/projects/${project.id}`)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setSelectedProject(project);
+                    router.push(`/projects/${project.id}`);
                   }
                 }}
                 className="project-card group relative w-[85vw] sm:w-[60vw] md:w-[45vw] lg:w-[35vw] h-[55vh] min-h-[460px] max-h-[580px] rounded-3xl overflow-hidden cursor-pointer dark-glass-card border border-white/10 hover:border-[#adc6ff]/50 transition-all duration-500 bg-zinc-950/70 flex flex-col justify-between p-6 md:p-8 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#adc6ff] hover:shadow-[0_0_40px_rgba(173,198,255,0.15)]"
@@ -249,7 +248,7 @@ export default function ProjectsSlider() {
                     </div>
 
                     <span className="text-[11px] font-mono text-[#adc6ff] opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                      <span>TRD Details</span>
+                      <span>View Project</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
@@ -261,13 +260,6 @@ export default function ProjectsSlider() {
           </div>
         </div>
       </section>
-
-      {/* Cinematic Modal */}
-      <CinematicDialog
-        project={selectedProject}
-        isOpen={Boolean(selectedProject)}
-        onClose={() => setSelectedProject(null)}
-      />
     </>
   );
 }
