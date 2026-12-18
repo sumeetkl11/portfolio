@@ -28,7 +28,7 @@
     --text-tertiary: #a1a1aa;
     --border: rgba(255, 255, 255, 0.08);
     --accent-primary: #adc6ff;
-    --accent-secondary: #d0bcff;
+    --accent-secondary: #8eb3ff;
   }
 
   body {
@@ -178,10 +178,6 @@
 
   .glow-blue {
     box-shadow: 0 0 25px rgba(173, 198, 255, 0.35);
-  }
-
-  .glow-violet {
-    box-shadow: 0 0 25px rgba(208, 188, 255, 0.35);
   }
 }
 

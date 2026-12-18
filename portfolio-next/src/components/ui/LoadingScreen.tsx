@@ -114,14 +114,14 @@ export default function LoadingScreen() {
           <span className="text-zinc-500 font-light">KANHIYA</span>
         </p>
         <p className="text-xs font-mono text-[#adc6ff] tracking-[0.25em] uppercase mt-1">
-          Systems Architect
+          Full Stack Engineer
         </p>
       </div>
 
       <div className="loading-bar-container w-56 sm:w-72 flex flex-col items-center">
         <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden relative">
           <div
-            className="h-full bg-gradient-to-r from-[#adc6ff] via-[#d0bcff] to-[#adc6ff] transition-[width] duration-150 ease-out rounded-full shadow-[0_0_12px_rgba(173,198,255,0.8)]"
+            className="h-full bg-gradient-to-r from-[#adc6ff] via-white to-[#adc6ff] transition-[width] duration-150 ease-out rounded-full shadow-[0_0_12px_rgba(173,198,255,0.8)]"
             style={{ width: `${progress}%` }}
           />
         </div>
