@@ -79,7 +79,15 @@ export default function Experience() {
                     {exp.role}
                   </h4>
                   <p className="text-base text-zinc-300 mb-4 font-medium">{exp.company}</p>
-                  <p className="text-zinc-400 text-sm leading-relaxed mb-4">{exp.description}</p>
+                  {exp.highlights && exp.highlights.length > 0 ? (
+                    <ul className="list-disc list-outside ml-4 space-y-2 text-zinc-400 text-sm leading-relaxed mb-4">
+                      {exp.highlights.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-zinc-400 text-sm leading-relaxed mb-4">{exp.description}</p>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     {exp.tags.map((tag) => (
                       <span
@@ -98,17 +106,17 @@ export default function Experience() {
           {/* Education List */}
           <div className="stagger-item pt-4">
             <div className="flex items-center gap-2 mb-8">
-              <GraduationCap className="w-4 h-4 text-[#d0bcff]" />
-              <h3 className="text-sm font-mono text-[#d0bcff] uppercase tracking-widest font-semibold">
+              <GraduationCap className="w-4 h-4 text-[#adc6ff]" />
+              <h3 className="text-sm font-mono text-[#adc6ff] uppercase tracking-widest font-semibold">
                 Formal Education
               </h3>
             </div>
             <div className="space-y-10 border-l border-white/15 pl-8 ml-2">
               {education.map((edu) => (
-                <div key={edu.id} className="relative group dark-glass-card p-6 rounded-2xl hover:border-[#d0bcff]/40 transition-all duration-300">
-                  <div className="absolute -left-[41px] top-7 w-2.5 h-2.5 rounded-full bg-white/30 group-hover:bg-[#d0bcff] group-hover:shadow-[0_0_12px_rgba(208,188,255,0.8)] transition-all duration-300" />
-                  <span className="text-xs font-mono text-[#d0bcff] mb-2 block tracking-wider">{edu.period}</span>
-                  <h4 className="text-2xl font-bold tracking-tight mb-1 text-white group-hover:text-[#d0bcff] transition-colors">
+                <div key={edu.id} className="relative group dark-glass-card p-6 rounded-2xl hover:border-[#adc6ff]/40 transition-all duration-300">
+                  <div className="absolute -left-[41px] top-7 w-2.5 h-2.5 rounded-full bg-white/30 group-hover:bg-[#adc6ff] group-hover:shadow-[0_0_12px_rgba(173,198,255,0.8)] transition-all duration-300" />
+                  <span className="text-xs font-mono text-[#adc6ff] mb-2 block tracking-wider">{edu.period}</span>
+                  <h4 className="text-2xl font-bold tracking-tight mb-1 text-white group-hover:text-[#adc6ff] transition-colors">
                     {edu.degree}
                   </h4>
                   <p className="text-base text-zinc-300 mb-4 font-medium">{edu.institution}</p>
