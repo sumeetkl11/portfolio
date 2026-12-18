@@ -42,3 +42,4 @@ MODERNIZATION_PLAN.md
 .DS_Store
 Thumbs.db
 *.bat
+.vercel
