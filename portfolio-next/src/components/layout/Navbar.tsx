@@ -105,7 +105,7 @@ export default function Navbar() {
     }
   };
 
-  if (pathname === "/resume") return null;
+  if (pathname === "/resume" || pathname.startsWith("/projects/")) return null;
 
   return (
     <header
