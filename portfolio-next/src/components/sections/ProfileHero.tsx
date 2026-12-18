@@ -39,14 +39,13 @@ export default function ProfileHero() {
   }, []);
 
   const marqueeSkills = [
-    "FULL-STACK DEVELOPER",
-    "DISTRIBUTED SYSTEMS",
-    "NEXT.JS & REACT",
-    "PERN STACK",
-    "GEMINI API & AI INTEGRATIONS",
-    "POSTGRESQL & REDIS",
-    "HIGH-THROUGHPUT ARCHITECTURE",
-
+    "FULL STACK ENGINEER",
+    "JAVA 21 · SPRING BOOT 4.2",
+    "TYPESCRIPT · NEXT.JS · REACT 19",
+    "PYTHON · FAST & RELIABLE CLIs",
+    "APACHE KAFKA · REDIS · BULLMQ",
+    "POSTGRESQL · PGVECTOR",
+    "SOCKET.IO · SSE · OPENTELEMETRY",
   ];
 
   return (
@@ -64,7 +63,7 @@ export default function ProfileHero() {
           <div className="profile-stagger flex items-center gap-2 mb-6">
             <span className="w-2 h-2 rounded-full bg-zinc-400 animate-pulse" />
             <span className="text-xs md:text-sm font-mono tracking-[0.25em] text-zinc-400 font-semibold uppercase">
-              YOUR RELIABLE SYSTEMS ENGINEER
+              FULL STACK ENGINEER · TYPESCRIPT, JAVA & PYTHON
             </span>
           </div>
 
@@ -79,20 +78,20 @@ export default function ProfileHero() {
           {/* Quick Badges / Role */}
           <div className="profile-stagger flex flex-wrap items-center gap-3 md:gap-4 mb-6 text-sm font-mono text-zinc-300">
             <span className="px-3 py-1 rounded-md bg-white/5 border border-white/10 text-zinc-200">
-              Full-Stack Developer
+              Full Stack Engineer
             </span>
             <span className="text-zinc-600">•</span>
-            <span className="text-zinc-400">CS Student @ DUET</span>
+            <span className="text-zinc-400">CS (3rd Year) @ DUET</span>
             <span className="text-zinc-600">•</span>
             <div className="flex items-center gap-1.5 text-zinc-400">
               <MapPin className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Karachi, Pakistan</span>
+              <span>{profile.location}</span>
             </div>
           </div>
 
           {/* Description */}
           <p className="profile-stagger text-base md:text-lg text-zinc-400 font-light max-w-xl mb-10 leading-relaxed">
-            I build distributed systems and high-throughput web applications using the PERN stack, Next.js, and generative AI. Designed with zero fluff, resilient architecture, and razor-sharp user experiences.
+            I build production-grade full-stack applications and distributed backends with Java 21 (Spring Boot 4.2), TypeScript (React 19, Next.js, Node.js), and Python, backed by PostgreSQL, Redis, and Apache Kafka.
           </p>
 
           {/* Action Buttons */}
@@ -165,6 +164,8 @@ export default function ProfileHero() {
               src="/sumeet-hero.jpg"
               alt="Sumeet Kanhiya"
               fill
+              loading="eager"
+              fetchPriority="high"
               unoptimized
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-contain object-bottom lg:object-right-bottom drop-shadow-2xl"
