@@ -1,0 +1,33 @@
+name: Keep Portfolio Warm
+
+on:
+  schedule:
+    # Ping every 10 minutes to minimize serverless cold starts
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Ping Portfolio & Endpoints
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://sumeetkanhiya.dev' }}
+          EXTRA_URLS: ${{ vars.EXTRA_PING_URLS || '' }}
+        run: |
+          set -e
+          echo "Pinging primary URL: $SITE_URL"
+          curl -fsS -m 15 -o /dev/null -w "GET / -> HTTP %{http_code} (%{time_total}s)\n" "$SITE_URL"
+
+          # Warm API route (returns 405 without GET handler, which still invokes/warms the function)
+          STATUS=$(curl -sS -m 15 -o /dev/null -w "%{http_code}" "$SITE_URL/api/contact")
+          echo "GET /api/contact -> HTTP $STATUS"
+
+          if [ -n "$EXTRA_URLS" ]; then
+            for url in $EXTRA_URLS; do
+              echo "Pinging extra URL: $url"
+              curl -sS -m 15 -o /dev/null -w "GET $url -> HTTP %{http_code} (%{time_total}s)\n" "$url" || true
+            done
+          fi
