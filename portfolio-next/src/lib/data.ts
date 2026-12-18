@@ -205,151 +205,163 @@ export const projects: Project[] = [
 
 export const experiences: Experience[] = [
   {
-    id: "chefcraft-backend",
-    role: "Backend Developer",
-    company: "ChefCraft (Production Project)",
-    period: "Mar 2025 — Jun 2025",
-    description: "Engineered 25+ RESTful API endpoints using Node.js & Express.js. Integrated Google Gemini API with structured prompt design and multi-tier model fallbacks, achieving deterministic JSON output schemas with sub-2s generation latency.",
-    tags: ["Node.js", "Express", "Gemini API", "PostgreSQL", "MongoDB"],
-    highlights: [
-      "Engineered 25+ RESTful API endpoints using Node.js & Express.js, cutting manual meal-plan configuration time by 80% and reducing data retrieval latency by 25% via optimized indexing.",
-      "Integrated Google Gemini API with structured prompt design and multi-tier model fallbacks (gemini-2.5-flash / gemini-2.0-flash), achieving deterministic JSON output schemas with sub-2s latency.",
-      "Optimized PostgreSQL & MongoDB database queries and generation algorithms, decreasing API response times by over 200ms while managing Git-based continuous deployments.",
-    ],
-  },
-  {
     id: "freelance",
     role: "Freelance Web Developer",
-    company: "Independent Clients",
+    company: "Private Clients (Under NDA)",
     period: "Dec 2024 — Present",
-    description: "Delivered 2+ end-to-end full-stack web applications for clients across SaaS, e-commerce, and content platforms using Agile/Scrum sprint cycles. Architected performance-optimized, responsive frontends with React and Tailwind CSS.",
-    tags: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Full-Stack", "Agile"],
-    highlights: [
-      "Delivered 2+ end-to-end full-stack web applications for clients across SaaS, e-commerce, and content platforms using Agile/Scrum sprint cycles.",
-      "Architected performance-optimized, responsive frontends with React, Next.js, TypeScript, and Tailwind CSS, improving page load speeds by 30% and boosting Core Web Vitals.",
+    description:
+      "Built full-stack web applications for private clients under non-disclosure agreements (client names and repositories confidential), handling PostgreSQL schemas, REST APIs, and responsive UI. Implemented JWT and Google/GitHub OAuth 2.0 authentication, input validation, and production deployments on Vercel and Render.",
+    tags: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "PostgreSQL",
+      "Tailwind CSS",
     ],
-  }
+    highlights: [
+      "Built full-stack web applications for private clients under non-disclosure agreements (client names and repositories confidential), handling PostgreSQL schemas, REST APIs, and responsive UI.",
+      "Implemented JWT and Google/GitHub OAuth 2.0 authentication, input validation, and production deployments on Vercel and Render.",
+    ],
+  },
 ];
 
 export const education: Education[] = [
   {
     id: "duet-bs",
-    degree: "B.S. in Computer Science",
+    degree: "B.S. in Computer Science (3rd Year)",
     institution: "Dawood University of Engineering & Technology (DUET), Karachi",
     period: "Nov 2024 — Dec 2028 (Expected)",
-    description: "Rigorous foundation in relational database management systems (RDBMS), multithreading, concurrency control, and deterministic algorithm optimization.",
+    description:
+      "Undergraduate computer science curriculum focused on relational database management systems, distributed systems, algorithms, operating systems, and software engineering.",
     coursework: [
+      "Data Structures & Algorithms",
       "Database Management Systems",
       "Software Engineering",
       "Computer Networks",
-      "Data Structures & Algorithms",
-      "Object-Oriented Programming",
+      "Object-Oriented Programming (OOP)",
+      "Operating Systems",
       "Agile Methodologies",
     ],
-  }
+  },
 ];
 
 export const skillCategories: SkillCategory[] = [
   {
     category: "Languages",
-    items: ["JavaScript (ES6+)", "TypeScript", "SQL", "HTML5", "CSS3"],
+    items: ["Java 21", "TypeScript", "JavaScript (ES6+)", "Python", "SQL", "C++"],
+  },
+  {
+    category: "Frontend",
+    items: [
+      "React 19",
+      "Next.js",
+      "Vite",
+      "Tailwind CSS",
+      "Zustand",
+      "TanStack Query",
+      "Framer Motion",
+      "React Three Fiber",
+    ],
   },
   {
     category: "Backend & Real-Time",
     items: [
+      "Spring Boot 4.2",
       "Node.js",
-      "Express.js",
-      "RESTful APIs",
+      "Express",
+      "Flask",
+      "Apache Kafka",
+      "REST APIs",
       "Socket.io",
-      "WebSockets",
-      "WebRTC",
-      "BullMQ",
       "SSE",
+      "BullMQ",
+      "Resilience4j",
       "JWT",
       "OAuth 2.0",
       "Zod",
-      "Nodemailer",
-    ],
-  },
-  {
-    category: "Frontend & State",
-    items: [
-      "React 19",
-      "Next.js 16",
-      "Redux Toolkit",
-      "Context API",
-      "Vite",
-      "Tailwind CSS v4",
-      "Three.js",
-      "GSAP",
-      "Framer Motion",
     ],
   },
   {
     category: "Databases & Caching",
     items: [
-      "PostgreSQL (Neon)",
-      "MongoDB Atlas",
-      "MySQL",
-      "Redis (Pub/Sub & Adapters)",
-      "Prisma ORM",
+      "PostgreSQL (Neon, pgvector)",
+      "MongoDB (Mongoose)",
+      "Redis (Pub/Sub, Rate Limiting)",
+      "IndexedDB",
     ],
   },
   {
-    category: "Tools, DevOps & AI",
+    category: "Testing, CI & Tools",
     items: [
-      "Docker",
-      "Git & GitHub",
-      "CI/CD",
+      "JUnit 5",
+      "Python unittest",
+      "E2E Tests (tsx)",
+      "OpenTelemetry",
+      "Git",
+      "GitHub Actions CI",
+      "Helmet",
+      "Resend",
       "Vercel",
       "Render",
-      "Postman",
       "Gemini API",
-      "Groq",
-      "Agile/Scrum",
     ],
   },
 ];
 
 export const coreCompetencies: CoreCompetency[] = [
   {
-    title: "Real-Time & Distributed Systems",
+    title: "Distributed Backend & Messaging",
     description:
-      "Event-driven architecture with Socket.io, WebRTC peer-to-peer media, BullMQ 20-worker queues, and Redis multi-node pub/sub scaling.",
+      "Java 21 Virtual Threads, Spring Boot 4.2, Apache Kafka event pipelines, Resilience4j circuit breakers, and BullMQ worker clusters.",
   },
   {
-    title: "Database Design & Optimization",
+    title: "Full-Stack Web & State Architecture",
     description:
-      "Normalized PostgreSQL / MySQL relational schemas with indexing, atomic Redis SETNX idempotency, and MongoDB aggregation pipelines.",
+      "React 19, Next.js, TypeScript, Zustand, and TanStack Query backed by normalized PostgreSQL (Neon) and Redis caching.",
   },
   {
-    title: "AI Integration & Prompt Engineering",
+    title: "Real-Time Protocols & AI Workflows",
     description:
-      "Structured prompt design for Google Gemini API & Groq with deterministic JSON output schemas and multi-tier fallback queues.",
+      "Low-latency Socket.io pub/sub (@socket.io/redis-adapter), Server-Sent Events (SSE), WebRTC, and grounded Gemini + pgvector (768d) RAG.",
   },
   {
-    title: "Full-Stack Security & DevOps",
+    title: "Security, Testing & Observability",
     description:
-      "HMAC-SHA256 webhook verification, OAuth 2.0 / JWT session validation, Docker containerization, and Agile sprint workflows.",
+      "JWT, Google/GitHub OAuth 2.0, RBAC, SSRF guards, HMAC-SHA256 signing, JUnit 5 / unittest / E2E suites, and OpenTelemetry.",
   },
 ];
 
 export const techMarqueeItems = [
-  "PERN Stack", "Next.js 16", "React 19", "TypeScript", "Node.js", 
-  "PostgreSQL", "Express.js", "REST APIs", "Full-Stack", "Gemini API", 
-  "Groq", "Git & GitHub", "Docker", "WebSockets", "Redis", 
-  "Tailwind CSS", "Framer Motion", "DUET · Karachi"
+  "Java 21",
+  "Spring Boot 4.2",
+  "TypeScript",
+  "Next.js",
+  "React 19",
+  "Python",
+  "PostgreSQL · pgvector",
+  "Apache Kafka",
+  "Redis",
+  "BullMQ",
+  "Socket.io",
+  "Node.js",
+  "OpenTelemetry",
+  "GitHub Actions",
+  "Tailwind CSS",
+  "DUET · Karachi",
 ];
 
 export const katanaSkills = [
   { id: "typescript", name: "TypeScript", color: "#3178C6" },
-  { id: "nextjs",     name: "Next.js",    color: "#E2E8F0" },
+  { id: "java", name: "Java 21", color: "#F89820" },
+  { id: "springboot", name: "Spring Boot", color: "#6DB33F" },
+  { id: "nextjs", name: "Next.js", color: "#E2E8F0" },
+  { id: "react", name: "React 19", color: "#61DAFB" },
+  { id: "python", name: "Python", color: "#3776AB" },
   { id: "postgresql", name: "PostgreSQL", color: "#336791" },
-  { id: "react",      name: "React",      color: "#61DAFB" },
-  { id: "nodejs",     name: "Node.js",    color: "#6BBF59" },
-  { id: "redis",      name: "Redis",      color: "#EF4444" },
-  { id: "gemini",     name: "Gemini API", color: "#8B5CF6" },
-  { id: "websockets", name: "WebSockets", color: "#06B6D4" },
-  { id: "express",    name: "Express.js", color: "#EAB308" },
-  { id: "git",        name: "Git & GitHub", color: "#F05032" },
+  { id: "kafka", name: "Apache Kafka", color: "#E5E7EB" },
+  { id: "redis", name: "Redis", color: "#EF4444" },
+  { id: "nodejs", name: "Node.js", color: "#6BBF59" },
+  { id: "bullmq", name: "BullMQ", color: "#F59E0B" },
+  { id: "socketio", name: "Socket.io", color: "#06B6D4" },
 ];
