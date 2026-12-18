@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Download, ExternalLink, MapPin, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, MapPin, Mail, ShieldCheck, Phone } from "lucide-react";
 import {
   profile,
   experiences,
@@ -17,10 +17,10 @@ import ResumeViewToggle from "@/components/ui/ResumeViewToggle";
 
 export const metadata: Metadata = {
   title: "Sumeet Kanhiya | Curriculum Vitae & Resume",
-  description: "Official Resume and Curriculum Vitae of Sumeet Kanhiya, Systems Architect & Full-Stack Developer.",
+  description: "Official Resume and Curriculum Vitae of Sumeet Kanhiya, Full Stack Engineer | TypeScript, Java (Spring Boot) & Python.",
   openGraph: {
     title: "Sumeet Kanhiya | Curriculum Vitae & Resume",
-    description: "Official Resume and Curriculum Vitae of Sumeet Kanhiya, Systems Architect & Full-Stack Developer.",
+    description: "Official Resume and Curriculum Vitae of Sumeet Kanhiya, Full Stack Engineer | TypeScript, Java (Spring Boot) & Python.",
     url: "https://sumeetkanhiya.vercel.app/resume",
     siteName: "Sumeet Kanhiya",
     images: [{ url: "/og-cover.jpg", width: 1200, height: 630, alt: "Sumeet Kanhiya CV" }],
@@ -98,6 +98,11 @@ export default function ResumePage() {
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" /> {profile.location}
               </span>
+              {profile.phone && (
+                <a href={`tel:${profile.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-1 hover:text-white print:text-zinc-800">
+                  <Phone className="w-3.5 h-3.5" /> {profile.phone}
+                </a>
+              )}
               <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-1 hover:text-white print:text-zinc-800">
                 <Mail className="w-3.5 h-3.5" /> {profile.email}
               </a>
