@@ -17,9 +17,10 @@ export type {
 
 export const profile: Profile = {
   name: "Sumeet Kanhiya",
-  tagline: "Systems Architect & Full-Stack Developer",
-  location: "Karachi, Pakistan",
-  bio: "Full Stack Software Engineer specializing in the PERN/MERN stacks, Next.js, and distributed systems. Experienced in designing scalable RESTful APIs (<25ms ingress), low-latency real-time architectures (Socket.io, WebRTC, Redis, BullMQ), and Google Gemini AI workflows within Agile/Scrum methodologies.",
+  tagline: "Full Stack Engineer | TypeScript, Java (Spring Boot) & Python",
+  location: "Saddar, Karachi, Pakistan",
+  phone: "+92 323 3173188",
+  bio: "3rd-year Computer Science undergraduate at Dawood University of Engineering & Technology (DUET), Karachi, specializing in Full Stack web engineering and distributed backend systems. Hands-on expertise building production-grade applications with Java 21 (Spring Boot 4.2), TypeScript (React 19, Next.js, Node.js, Express), and Python, backed by PostgreSQL (Neon, pgvector), MongoDB, Redis, and Apache Kafka. Experienced in low-latency real-time architectures (Socket.io, SSE), background job pipelines (BullMQ, Virtual Threads), deterministic schema drift detection, and grounded Gemini LLM workflows. Proven ability to own end-to-end delivery from relational modeling, auth (JWT, OAuth 2.0, RBAC), and SSRF-hardened APIs to automated testing, OpenTelemetry observability, and cloud deployments on Vercel and Render.",
   email: "sumeetkanhiya11@gmail.com",
   github: "https://github.com/sumeetkl11",
   linkedin: "https://www.linkedin.com/in/sumeet-kanhiya/",
