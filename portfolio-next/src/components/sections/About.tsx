@@ -30,9 +30,9 @@ export default function About() {
         y: 0,
         scale: 1
       });
-      if (stat1Ref.current) stat1Ref.current.textContent = "25";
+      if (stat1Ref.current) stat1Ref.current.textContent = "6";
       if (stat2Ref.current) stat2Ref.current.textContent = "25";
-      if (stat3Ref.current) stat3Ref.current.textContent = "500";
+      if (stat3Ref.current) stat3Ref.current.textContent = "10";
     } else {
       const ctx = gsap.context(() => {
         // Create main timeline
@@ -93,7 +93,7 @@ export default function About() {
               // Animate stat counters immediately after stats appear
               if (stat1Ref.current) {
                 gsap.to(stat1Ref.current, {
-                  textContent: "25",
+                  textContent: "6",
                   duration: 1.5,
                   ease: "power2.out",
                   snap: { textContent: 1 }
@@ -109,7 +109,7 @@ export default function About() {
               }
               if (stat3Ref.current) {
                 gsap.to(stat3Ref.current, {
-                  textContent: "500",
+                  textContent: "10",
                   duration: 1.5,
                   ease: "power2.out",
                   snap: { textContent: 1 }
@@ -201,37 +201,37 @@ export default function About() {
                 <p className="text-lg md:text-xl font-light leading-relaxed text-zinc-200">
                   I engineer{" "}
                   <strong className="font-semibold text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.15)]">
-                    high-throughput distributed systems
+                    full-stack web applications and distributed backend systems
                   </strong>{" "}
-                  designed for resilience under load. My work spans webhook orchestration platforms achieving sub-25ms API latency (FaultFlow), multimodal AI applications synthesizing responses in under 2 seconds (ChefCraft), and real-time collaboration tools scaling to 500+ concurrent WebSocket connections (Linkforge, Sock.io).
+                  with Java 21 (Spring Boot 4.2), TypeScript (React 19, Next.js, Node.js, Express), and Python. My recent work spans schema drift monitoring with Aiven Kafka and pgvector (SilentCore), real-time workspaces (Linkforge), multi-LLM council orchestration (Agent Debate), and BullMQ webhook gateways (FaultFlow).
                 </p>
 
                 <p className="text-sm md:text-base text-zinc-400 leading-relaxed">
-                  Every system I build prioritizes{" "}
+                  I own end-to-end delivery from{" "}
                   <strong className="text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.15)]">
-                    deterministic behavior
-                  </strong>
-                  , zero-fluff architecture, and fault-tolerant design patterns—using the PERN stack, Redis pub/sub, BullMQ workers, and strategic AI integrations.
+                    relational modeling and SSRF-hardened APIs
+                  </strong>{" "}
+                  (JWT, OAuth 2.0, RBAC, Resilience4j) to automated JUnit 5, Python unittest, and E2E test suites, OpenTelemetry observability, and cloud deployments on Vercel and Render.
                 </p>
 
                 <p className="text-sm md:text-base text-zinc-400 leading-relaxed">
-                  Currently pursuing my{" "}
+                  Currently a 3rd-year{" "}
                   <strong className="text-white font-medium drop-shadow-[0_0_20px_rgba(255,255,255,0.15)]">
-                    B.S. in Computer Science at DUET
+                    B.S. Computer Science undergraduate at DUET, Karachi
                   </strong>{" "}
-                  while taking on full-stack contract work for production-grade applications.
+                  while delivering full-stack client applications under NDA.
                 </p>
 
                 {/* Skills Tags */}
                 <div className="pt-4">
                   <div ref={tagsRef} className="flex flex-wrap gap-2">
                     {[
-                      "Distributed Systems",
-                      "Real-Time WebSockets",
-                      "AI Integration",
-                      "High-Throughput APIs",
-                      "Fault-Tolerant Architecture",
-                      "PERN Stack",
+                      "Java 21 · Spring Boot 4.2",
+                      "TypeScript · React 19 · Next.js",
+                      "Apache Kafka · Redis",
+                      "PostgreSQL · pgvector",
+                      "Socket.io · SSE · BullMQ",
+                      "OpenTelemetry · OAuth 2.0",
                     ].map((tag, idx) => (
                       <span
                         key={idx}
@@ -250,11 +250,11 @@ export default function About() {
                       0
                     </span>
                     <span className="text-[11px] text-zinc-400 uppercase tracking-wider group-hover:text-zinc-200 transition-colors">
-                      REST Endpoints
+                      Shipped Systems
                     </span>
                   </div>
-                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:scale-105 hover:-translate-y-1 hover:border-[#d0bcff]/50 hover:shadow-[0_0_20px_rgba(208,188,255,0.3)] transition-all duration-300 group cursor-pointer">
-                    <span className="text-3xl font-bold text-[#d0bcff] block group-hover:scale-110 transition-transform">
+                  <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:scale-105 hover:-translate-y-1 hover:border-[#adc6ff]/50 hover:shadow-[0_0_20px_rgba(173,198,255,0.25)] transition-all duration-300 group cursor-pointer">
+                    <span className="text-3xl font-bold text-white block group-hover:scale-110 transition-transform">
                       &lt;<span ref={stat2Ref}>0</span>ms
                     </span>
                     <span className="text-[11px] text-zinc-400 uppercase tracking-wider group-hover:text-zinc-200 transition-colors">
@@ -262,11 +262,11 @@ export default function About() {
                     </span>
                   </div>
                   <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.06] hover:scale-105 hover:-translate-y-1 hover:border-white/30 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-all duration-300 group cursor-pointer">
-                    <span ref={stat3Ref} className="text-3xl font-bold text-white block group-hover:scale-110 transition-transform">
-                      0
+                    <span className="text-3xl font-bold text-white block group-hover:scale-110 transition-transform">
+                      <span ref={stat3Ref}>0</span>m
                     </span>
                     <span className="text-[11px] text-zinc-400 uppercase tracking-wider group-hover:text-zinc-200 transition-colors">
-                      Socket Scale
+                      Keep-Alive Cadence
                     </span>
                   </div>
                 </div>
@@ -281,13 +281,14 @@ export default function About() {
                 style={{ transform: "translate3d(0,0,0)", backfaceVisibility: "hidden" }}
               >
                 {/* Animated gradient border ring */}
-                <div className="absolute -inset-1 bg-gradient-to-r from-[#adc6ff] via-[#d0bcff] to-[#adc6ff] rounded-full opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-700 animate-spin-slow" />
+                <div className="absolute -inset-1 bg-gradient-to-r from-[#adc6ff] via-white/70 to-[#adc6ff] rounded-full opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-700 animate-spin-slow" />
 
                 <div className="relative w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-zinc-900 to-black border-2 border-white/10 group-hover:border-[#adc6ff]/50 transition-all duration-700">
                   <Image
                     src="/sumeet-profile-3d.png"
                     alt="Sumeet Kanhiya - 3D Profile"
                     fill
+                    loading="eager"
                     unoptimized
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
                     className="object-cover group-hover:scale-[1.08] transition-transform duration-700 ease-out"
