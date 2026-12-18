@@ -6,8 +6,11 @@ export interface Project {
   description: string;
   techStack: string[];
   metrics: { label: string; value: string }[];
+  highlights?: string[];
   liveUrl?: string;
   repoUrl?: string;
+  defaultBranch?: string;
+  iframeAllowed?: boolean;
   imageFallback?: string;
 }
 
@@ -56,6 +59,7 @@ export interface Profile {
   name: string;
   tagline: string;
   location: string;
+  phone?: string;
   bio: string;
   email: string;
   github: string;
