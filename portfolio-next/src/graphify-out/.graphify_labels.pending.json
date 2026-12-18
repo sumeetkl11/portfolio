@@ -1,10 +1,15 @@
 {
   "0": "layout.tsx",
-  "1": "Contact.tsx",
-  "2": "ref_lucide_react",
-  "3": "ref_react",
+  "1": "FormTextarea.tsx",
+  "2": "ref_react",
+  "3": "Certifications.tsx",
   "4": "formValidation.ts",
   "5": "data.ts",
   "6": "KatanaScene.tsx",
-  "7": "assetPreloader.ts"
+  "7": "assetPreloader.ts",
+  "8": "[id]/page.tsx",
+  "9": "resume/page.tsx",
+  "10": "Navbar.tsx",
+  "11": "ResumeModal.tsx",
+  "12": "Experience.tsx"
 }
