@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
-import { X, Download, ExternalLink, FileText, MapPin, Mail, ShieldCheck } from "lucide-react";
+import { X, Download, ExternalLink, FileText, MapPin, Mail, ShieldCheck, Phone } from "lucide-react";
 import { useResumeModal } from "@/context/ResumeModalContext";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import {
@@ -112,7 +112,7 @@ export default function ResumeModal() {
                 </span>
               </div>
               <p className="text-xs text-zinc-400 font-mono hidden sm:block">
-                Systems Architect & Full-Stack Developer
+                {profile.tagline}
               </p>
             </div>
           </div>
@@ -245,6 +245,15 @@ export default function ResumeModal() {
                         <MapPin className="w-3.5 h-3.5 text-zinc-500" />
                         {profile.location}
                       </span>
+                      {profile.phone && (
+                        <a
+                          href={`tel:${profile.phone.replace(/\s+/g, "")}`}
+                          className="flex items-center gap-1 text-zinc-300 hover:text-white transition-colors"
+                        >
+                          <Phone className="w-3.5 h-3.5 text-zinc-500" />
+                          {profile.phone}
+                        </a>
+                      )}
                       <button
                         onClick={handleCopyEmail}
                         className="flex items-center gap-1 text-zinc-300 hover:text-white transition-colors underline decoration-white/20"
