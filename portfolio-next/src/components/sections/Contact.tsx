@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { User, Mail, MessageSquare, ArrowUpRight } from "lucide-react";
+import { User, Mail, MessageSquare, ArrowUpRight, Phone } from "lucide-react";
 import { profile } from "@/lib/data";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -167,7 +167,25 @@ export default function Contact() {
             Let&apos;s talk.
           </p>
 
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {profile.phone && (
+              <a
+                href={`tel:${profile.phone.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/15 text-xs font-mono font-medium transition-all duration-300"
+                title="Call Sumeet"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#adc6ff]" />
+                <span>{profile.phone}</span>
+              </a>
+            )}
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-zinc-200 hover:text-white border border-white/15 text-xs font-mono font-medium transition-all duration-300"
+              title="Email Sumeet"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#adc6ff]" />
+              <span>{profile.email}</span>
+            </a>
             <a
               href={profile.linkedin}
               target="_blank"
