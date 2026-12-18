@@ -23,11 +23,16 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sumeetkanhiya.vercel.app"),
-  title: "Sumeet Kanhiya | Systems Architect",
-  description: "Personal portfolio of Sumeet Kanhiya, Systems Architect & Full-Stack Developer",
+  title: "Sumeet Kanhiya | Full Stack Engineer",
+  description:
+    "Personal portfolio of Sumeet Kanhiya, Full Stack Engineer specializing in TypeScript, Java (Spring Boot) & Python.",
+  other: {
+    "darkreader-lock": "",
+  },
   openGraph: {
-    title: "Sumeet Kanhiya | Systems Architect",
-    description: "Personal portfolio of Sumeet Kanhiya, Systems Architect & Full-Stack Developer",
+    title: "Sumeet Kanhiya | Full Stack Engineer",
+    description:
+      "Personal portfolio of Sumeet Kanhiya, Full Stack Engineer specializing in TypeScript, Java (Spring Boot) & Python.",
     url: "https://sumeetkanhiya.vercel.app",
     siteName: "Sumeet Kanhiya",
     images: [{ url: "/og-cover.jpg", width: 1200, height: 630, alt: "Sumeet Kanhiya Portfolio" }],
@@ -35,8 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sumeet Kanhiya | Systems Architect",
-    description: "Personal portfolio of Sumeet Kanhiya, Systems Architect & Full-Stack Developer",
+    title: "Sumeet Kanhiya | Full Stack Engineer",
+    description:
+      "Personal portfolio of Sumeet Kanhiya, Full Stack Engineer specializing in TypeScript, Java (Spring Boot) & Python.",
     images: ["/og-cover.jpg"],
   },
 };
